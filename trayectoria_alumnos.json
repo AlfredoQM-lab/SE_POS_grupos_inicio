@@ -19713,11 +19713,11 @@
     "Estado_Validacion_Registro": "CONSIDERADO_CON_CURSOS",
     "Seq_Num_Valida": 3,
     "Seq_Periodo_Prev_Valido": "20212U",
-    "Calc_Condicion": "RE",
+    "Calc_Condicion": "PA",
     "Tipo_Ingresante": "NO_APLICA",
     "SIGU_Condicion_Raw": "REINCORPORADO",
     "Grupo_Inicio_Original": "20211U (202103)",
-    "Grupo_Inicio_Vigente": "20211U (202103)"
+    "Grupo_Inicio_Vigente": "20221U (202201)"
   },
   {
     "Base_Grado": "POSGRADO",
@@ -19737,7 +19737,7 @@
     "Tipo_Ingresante": "NO_APLICA",
     "SIGU_Condicion_Raw": "PROMOVIDO",
     "Grupo_Inicio_Original": "20211U (202103)",
-    "Grupo_Inicio_Vigente": "20211U (202103)"
+    "Grupo_Inicio_Vigente": "20221U (202201)"
   },
   {
     "Base_Grado": "POSGRADO",
@@ -19757,7 +19757,7 @@
     "Tipo_Ingresante": "NO_APLICA",
     "SIGU_Condicion_Raw": "PROMOVIDO",
     "Grupo_Inicio_Original": "20211U (202103)",
-    "Grupo_Inicio_Vigente": "20211U (202103)"
+    "Grupo_Inicio_Vigente": "20221U (202201)"
   },
   {
     "Base_Grado": "POSGRADO",
@@ -23493,11 +23493,11 @@
     "Estado_Validacion_Registro": "CONSIDERADO_CON_CURSOS",
     "Seq_Num_Valida": 3,
     "Seq_Periodo_Prev_Valido": "20213U",
-    "Calc_Condicion": "RE",
+    "Calc_Condicion": "PA",
     "Tipo_Ingresante": "NO_APLICA",
     "SIGU_Condicion_Raw": "REINCORPORADO",
     "Grupo_Inicio_Original": "20212U (202107)",
-    "Grupo_Inicio_Vigente": "20212U (202107)"
+    "Grupo_Inicio_Vigente": "20222U (202205)"
   },
   {
     "Base_Grado": "POSGRADO",
@@ -23517,7 +23517,7 @@
     "Tipo_Ingresante": "NO_APLICA",
     "SIGU_Condicion_Raw": "PROMOVIDO",
     "Grupo_Inicio_Original": "20212U (202107)",
-    "Grupo_Inicio_Vigente": "20212U (202107)"
+    "Grupo_Inicio_Vigente": "20222U (202205)"
   },
   {
     "Base_Grado": "POSGRADO",
@@ -55013,11 +55013,11 @@
     "Estado_Validacion_Registro": "CONSIDERADO_CON_CURSOS",
     "Seq_Num_Valida": 2,
     "Seq_Periodo_Prev_Valido": "20242U",
-    "Calc_Condicion": "RE",
+    "Calc_Condicion": "PA",
     "Tipo_Ingresante": "NO_APLICA",
     "SIGU_Condicion_Raw": "REINCORPORADO",
     "Grupo_Inicio_Original": "20242U (202407)",
-    "Grupo_Inicio_Vigente": "20242U (202407)"
+    "Grupo_Inicio_Vigente": "20251U (202503)"
   },
   {
     "Base_Grado": "POSGRADO",
@@ -69193,11 +69193,11 @@
     "Estado_Validacion_Registro": "CONSIDERADO_CON_CURSOS",
     "Seq_Num_Valida": 2,
     "Seq_Periodo_Prev_Valido": "20251U",
-    "Calc_Condicion": "RE",
+    "Calc_Condicion": "PA",
     "Tipo_Ingresante": "NO_APLICA",
     "SIGU_Condicion_Raw": "REINCORPORADO",
     "Grupo_Inicio_Original": "20251U (202503)",
-    "Grupo_Inicio_Vigente": "20251U (202503)"
+    "Grupo_Inicio_Vigente": "20261U (202604)"
   },
   {
     "Base_Grado": "POSGRADO",
@@ -69217,7 +69217,7 @@
     "Tipo_Ingresante": "NO_APLICA",
     "SIGU_Condicion_Raw": "PROMOVIDO",
     "Grupo_Inicio_Original": "20251U (202503)",
-    "Grupo_Inicio_Vigente": "20251U (202503)"
+    "Grupo_Inicio_Vigente": "20261U (202604)"
   },
   {
     "Base_Grado": "POSGRADO",
@@ -69237,7 +69237,7 @@
     "Tipo_Ingresante": "NO_APLICA",
     "SIGU_Condicion_Raw": "PROMOVIDO",
     "Grupo_Inicio_Original": "20251U (202503)",
-    "Grupo_Inicio_Vigente": "20251U (202503)"
+    "Grupo_Inicio_Vigente": "20261U (202604)"
   },
   {
     "Base_Grado": "POSGRADO",
@@ -70913,11 +70913,11 @@
     "Estado_Validacion_Registro": "CONSIDERADO_CON_CURSOS",
     "Seq_Num_Valida": 2,
     "Seq_Periodo_Prev_Valido": "20252U",
-    "Calc_Condicion": "RE",
+    "Calc_Condicion": "PA",
     "Tipo_Ingresante": "NO_APLICA",
     "SIGU_Condicion_Raw": "REINCORPORADO",
     "Grupo_Inicio_Original": "20252U (202506)",
-    "Grupo_Inicio_Vigente": "20252U (202506)"
+    "Grupo_Inicio_Vigente": "20261U (202602)"
   },
   {
     "Base_Grado": "POSGRADO",
@@ -70937,7 +70937,7 @@
     "Tipo_Ingresante": "NO_APLICA",
     "SIGU_Condicion_Raw": "PROMOVIDO",
     "Grupo_Inicio_Original": "20252U (202506)",
-    "Grupo_Inicio_Vigente": "20252U (202506)"
+    "Grupo_Inicio_Vigente": "20261U (202602)"
   },
   {
     "Base_Grado": "POSGRADO",
@@ -70957,7 +70957,7 @@
     "Tipo_Ingresante": "NO_APLICA",
     "SIGU_Condicion_Raw": "PROMOVIDO",
     "Grupo_Inicio_Original": "20252U (202506)",
-    "Grupo_Inicio_Vigente": "20252U (202506)"
+    "Grupo_Inicio_Vigente": "20261U (202602)"
   },
   {
     "Base_Grado": "POSGRADO",
@@ -72213,11 +72213,11 @@
     "Estado_Validacion_Registro": "CONSIDERADO_CON_CURSOS",
     "Seq_Num_Valida": 3,
     "Seq_Periodo_Prev_Valido": "20253U",
-    "Calc_Condicion": "RE",
+    "Calc_Condicion": "PA",
     "Tipo_Ingresante": "NO_APLICA",
     "SIGU_Condicion_Raw": "REINCORPORADO",
     "Grupo_Inicio_Original": "20252U (202506)",
-    "Grupo_Inicio_Vigente": "20252U (202506)"
+    "Grupo_Inicio_Vigente": "20262U (202608)"
   },
   {
     "Base_Grado": "POSGRADO",
@@ -80013,11 +80013,11 @@
     "Estado_Validacion_Registro": "CONSIDERADO_CON_CURSOS",
     "Seq_Num_Valida": 2,
     "Seq_Periodo_Prev_Valido": "20253U",
-    "Calc_Condicion": "RE",
+    "Calc_Condicion": "PA",
     "Tipo_Ingresante": "NO_APLICA",
     "SIGU_Condicion_Raw": "REINCORPORADO",
     "Grupo_Inicio_Original": "20253U (202512)",
-    "Grupo_Inicio_Vigente": "20253U (202512)"
+    "Grupo_Inicio_Vigente": "20262U (202607)"
   },
   {
     "Base_Grado": "POSGRADO",
