@@ -9,6 +9,7 @@
       --bg: #0b1120;
       --panel: #131c31;
       --panel-soft: #18233c;
+      --card: #0f172a;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --border: #263552;
@@ -36,15 +37,10 @@
       padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
-    h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+    h1 { font-size: 1.25rem; font-weight: 700; }
+    h2 { font-size: 1.05rem; font-weight: 700; }
     .sub { color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
-    .header-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .header-controls, .tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .tab-btn {
       background: var(--panel);
       color: var(--text);
@@ -53,15 +49,10 @@
       border-radius: 8px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.85rem;
-      transition: all 0.15s ease;
+      font-size: 0.84rem;
     }
     .tab-btn:hover { border-color: var(--accent); }
-    .tab-btn.active {
-      background: var(--accent);
-      color: #062033;
-      border-color: var(--accent);
-    }
+    .tab-btn.active { background: var(--accent); color: #062033; border-color: var(--accent); }
     .kpis {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
@@ -74,7 +65,7 @@
       border-radius: 10px;
       padding: 12px 14px;
     }
-    .kpi .label { font-size: 0.73rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
     .kpi .val { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
     .kpi .hint { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
     .toolbar {
@@ -92,23 +83,24 @@
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 7px 10px;
+      padding: 7px 11px;
       border-radius: 7px;
       font-size: 0.84rem;
     }
-    input:focus, select:focus { outline: none; border-color: var(--accent); }
     button.action-btn { cursor: pointer; font-weight: 600; }
     button.action-btn:hover { border-color: var(--accent); }
     button.action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .check-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.83rem;
-      color: var(--text);
+    .btn-primary {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: #7dd3fc;
+      font-weight: 700;
       cursor: pointer;
-      user-select: none;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.78rem;
     }
+    .btn-primary:hover { background: var(--accent); color: #062033; }
     .table-wrap {
       overflow: auto;
       background: var(--panel);
@@ -123,53 +115,119 @@
       text-align: left;
       white-space: nowrap;
     }
-    th {
-      position: sticky;
-      top: 0;
-      background: #090f1d;
-      color: var(--accent);
-      font-weight: 700;
-      z-index: 2;
-    }
+    th { position: sticky; top: 0; background: #090f1d; color: var(--accent); font-weight: 700; z-index: 2; }
     tr:hover td { background: rgba(56, 189, 248, 0.06); }
-    tr.row-diff td { background: rgba(245, 158, 11, 0.08); }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-    }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
     .b-ne { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
     .b-re { background: rgba(34, 197, 94, 0.18); color: #86efac; }
     .b-pa { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
     .b-no { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
     .b-ant { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
-    .pill-pct {
-      font-size: 0.73rem;
-      color: var(--muted);
-      margin-left: 4px;
-    }
+    .pill-pct { font-size: 0.73rem; color: var(--muted); margin-left: 4px; }
     .pagination {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 10px;
-      font-size: 0.82rem;
-      color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 0.82rem; color: var(--muted);
     }
-    .hidden { display: none; }
     .status-pill {
-      font-size: 0.78rem;
-      padding: 4px 10px;
-      border-radius: 999px;
+      font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;
+      background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+    }
+
+    /* LÍNEA DE TIEMPO */
+    .tl-box {
       background: var(--panel);
       border: 1px solid var(--border);
-      color: var(--muted);
+      border-radius: 12px;
+      padding: 16px;
     }
+    .tl-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .intake-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .intake-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .intake-pill.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+    .pill-cnt {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+    .tl-intake-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .tl-row-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; padding: 11px 14px; cursor: pointer; background: rgba(15, 23, 42, 0.8);
+    }
+    .tl-row-head:hover { background: rgba(56, 189, 248, 0.06); }
+    .tl-body { padding: 12px 16px; border-top: 1px solid var(--border); }
+    .tl-mes-block {
+      border-left: 2px solid var(--border);
+      padding-left: 14px;
+      margin-bottom: 12px;
+    }
+    .tl-ciclo-block {
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+    .cursos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .curso-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .curso-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--accent); font-weight: 700; }
+    .curso-name { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+    .curso-foot { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--muted); }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      width: min(860px, 100%); max-height: 82vh; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+    }
+    .modal-body { padding: 14px 16px; overflow: auto; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
@@ -187,6 +245,7 @@
         <button class="tab-btn active" data-tab="resumen">1. Resumen Periodo</button>
         <button class="tab-btn" data-tab="grupos">2. Grupos (N1–N4)</button>
         <button class="tab-btn" data-tab="alumnos">3. Auditoría Alumnos</button>
+        <button class="tab-btn" data-tab="timeline">4. Línea de Tiempo</button>
       </div>
     </div>
   </header>
@@ -274,10 +333,6 @@
         <option value="CONSIDERADO_RETIRO">CONSIDERADO_RETIRO</option>
         <option value="NO_CONSIDERAR_SIN_CURSO_NI_ESTADO">NO_CONSIDERAR_SIN_CURSO_NI_ESTADO</option>
       </select>
-      <label class="check-label">
-        <input type="checkbox" id="filtro-discrepancia" />
-        Solo diferencias vs. SIGU
-      </label>
     </div>
     <div class="table-wrap">
       <table id="tabla-alumnos">
@@ -312,15 +367,66 @@
     </div>
   </section>
 
+  <!-- VISTA 4: LÍNEA DE TIEMPO (INTAKE -> MES -> CICLO -> CURSO) -->
+  <section id="tab-timeline" class="hidden">
+    <div class="tl-box">
+      <div class="tl-header">
+        <div>
+          <h2>Línea de Tiempo: Intake → Mes de Inicio → Ciclo → Curso</h2>
+          <div class="sub" id="tl-resumen-conteos">Haz clic en un intake para abrir o colapsar sus meses, en un ciclo para ver sus cursos, o en "Ver alumnos →" para inspeccionarlos.</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="action-btn" id="btn-tl-expand">Abrir todos</button>
+          <button class="action-btn" id="btn-tl-collapse">Colapsar todos</button>
+        </div>
+      </div>
+
+      <div class="intake-pills" id="intake-pills"></div>
+      <div id="timeline-container"></div>
+    </div>
+  </section>
+
+  <!-- MODAL DE ALUMNOS -->
+  <div class="modal-backdrop" id="modal-alumnos">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 id="modal-titulo">Alumnos</h2>
+          <div class="sub" id="modal-subtitulo"></div>
+        </div>
+        <button class="action-btn" id="btn-cerrar-modal">Cerrar ✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="table-wrap" style="max-height: 58vh;">
+          <table>
+            <thead>
+              <tr>
+                <th>Cod Alumno</th>
+                <th>Periodo</th>
+                <th>Condición</th>
+                <th>Tipo Ingresante</th>
+                <th>Grupo Inicio Orig.</th>
+                <th>Grupo Inicio Vig.</th>
+              </tr>
+            </thead>
+            <tbody id="modal-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
-    // Lee los JSON ubicados en la raíz del repositorio/despliegue en Vercel
     const DATA_BASE = ".";
     const PAGE_SIZE = 250;
 
     let resumenData = [];
     let gruposData = [];
     let alumnosData = [];
+    let cursosData = [];
     let paginaActual = 1;
+    let intakeFiltroActivo = "";
+    let intakesAbiertos = new Set();
 
     function badgeCondicion(c) {
       if (c === "NE") return `<span class="badge b-ne">NE</span>`;
@@ -334,15 +440,6 @@
       return t ?? "-";
     }
 
-    function esDiscrepanciaSigu(r) {
-      if (!r.Calc_Condicion || r.Calc_Condicion === "NO_APLICA") return false;
-      const sigu = String(r.SIGU_Condicion_Raw ?? "").toUpperCase();
-      if (r.Calc_Condicion === "NE" && !sigu.includes("INGRES")) return true;
-      if (r.Calc_Condicion === "RE" && !sigu.includes("PROMOV") && !sigu.includes("REGULAR")) return true;
-      if (r.Calc_Condicion === "PA" && !sigu.includes("REINCORP")) return true;
-      return false;
-    }
-
     function fmtPct(parte, base) {
       if (!parte || !base) return "";
       const pct = Math.round((Number(parte) / Number(base)) * 100);
@@ -352,6 +449,29 @@
     function getCarreraSeleccionada() {
       return document.getElementById("filtro-carrera-global").value;
     }
+
+    function abrirModalAlumnos(titulo, subtitulo, filas) {
+      document.getElementById("modal-titulo").textContent = titulo;
+      document.getElementById("modal-subtitulo").textContent = `${subtitulo} · ${filas.length} registro(s)`;
+      document.getElementById("modal-tbody").innerHTML = filas.map(r => `
+        <tr>
+          <td><strong>${r.Base_Cod_Alumno ?? ""}</strong></td>
+          <td>${r.Mat_Periodo ?? ""}</td>
+          <td>${badgeCondicion(r.Calc_Condicion)}</td>
+          <td>${badgeIngresante(r.Tipo_Ingresante)}</td>
+          <td>${r.Grupo_Inicio_Original ?? "-"}</td>
+          <td>${r.Grupo_Inicio_Vigente ?? "-"}</td>
+        </tr>
+      `).join("");
+      document.getElementById("modal-alumnos").classList.add("open");
+    }
+
+    document.getElementById("btn-cerrar-modal").addEventListener("click", () => {
+      document.getElementById("modal-alumnos").classList.remove("open");
+    });
+    document.getElementById("modal-alumnos").addEventListener("click", e => {
+      if (e.target.id === "modal-alumnos") e.currentTarget.classList.remove("open");
+    });
 
     function renderKPIs() {
       const carreraSel = getCarreraSeleccionada();
@@ -369,31 +489,11 @@
       ).size;
 
       document.getElementById("kpi-container").innerHTML = `
-        <div class="kpi">
-          <div class="label">Grupos de Inicio</div>
-          <div class="val">${grpF.length}</div>
-          <div class="hint">Cohortes detectadas</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Alumnos Únicos</div>
-          <div class="val">${alumnosUnicos.toLocaleString("es-PE")}</div>
-          <div class="hint">${almF.length.toLocaleString("es-PE")} registros alumno-periodo</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Acum. NE / RE / PA</div>
-          <div class="val">${totalNE} / ${totalRE} / ${totalPA}</div>
-          <div class="hint">Matrículas válidas</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Ingresantes Antiguos</div>
-          <div class="val">${ingAntiguos}</div>
-          <div class="hint">Año código &lt; año 1ra mat.</div>
-        </div>
-        <div class="kpi">
-          <div class="label">No Considerados</div>
-          <div class="val">${totalNoCons}</div>
-          <div class="hint">Sin curso, reserva ni retiro</div>
-        </div>
+        <div class="kpi"><div class="label">Grupos de Inicio</div><div class="val">${grpF.length}</div><div class="hint">Cohortes detectadas</div></div>
+        <div class="kpi"><div class="label">Alumnos Únicos</div><div class="val">${alumnosUnicos.toLocaleString("es-PE")}</div><div class="hint">${almF.length.toLocaleString("es-PE")} registros</div></div>
+        <div class="kpi"><div class="label">Acum. NE / RE / PA</div><div class="val">${totalNE} / ${totalRE} / ${totalPA}</div><div class="hint">Matrículas válidas</div></div>
+        <div class="kpi"><div class="label">Ingresantes Antiguos</div><div class="val">${ingAntiguos}</div><div class="hint">Año código &lt; año 1ra mat.</div></div>
+        <div class="kpi"><div class="label">No Considerados</div><div class="val">${totalNoCons}</div><div class="hint">Sin curso, reserva ni retiro</div></div>
       `;
     }
 
@@ -402,12 +502,11 @@
       const q = document.getElementById("filtro-periodo-res").value.trim().toLowerCase();
       const anio = document.getElementById("filtro-anio-res").value;
 
-      const rows = resumenData.filter(r => {
-        const okC = !carreraSel || r.Base_Carrera === carreraSel;
-        const okP = !q || String(r.Mat_Periodo ?? "").toLowerCase().includes(q);
-        const okA = !anio || String(r.Mat_Anio ?? "") === anio;
-        return okC && okP && okA;
-      });
+      const rows = resumenData.filter(r =>
+        (!carreraSel || r.Base_Carrera === carreraSel) &&
+        (!q || String(r.Mat_Periodo ?? "").toLowerCase().includes(q)) &&
+        (!anio || String(r.Mat_Anio ?? "") === anio)
+      );
 
       document.querySelector("#tabla-resumen tbody").innerHTML = rows.map(r => `
         <tr>
@@ -431,11 +530,10 @@
       const carreraSel = getCarreraSeleccionada();
       const q = document.getElementById("filtro-grupo").value.trim().toLowerCase();
 
-      const rows = gruposData.filter(r => {
-        const okC = !carreraSel || r.Base_Carrera === carreraSel;
-        const okG = !q || String(r.Grupo_Inicio ?? "").toLowerCase().includes(q);
-        return okC && okG;
-      });
+      const rows = gruposData.filter(r =>
+        (!carreraSel || r.Base_Carrera === carreraSel) &&
+        (!q || String(r.Grupo_Inicio ?? "").toLowerCase().includes(q))
+      );
 
       document.querySelector("#tabla-grupos tbody").innerHTML = rows.map(r => `
         <tr>
@@ -459,14 +557,12 @@
       const cond = document.getElementById("filtro-condicion").value;
       const ing = document.getElementById("filtro-ingresante").value;
       const val = document.getElementById("filtro-validacion").value;
-      const soloDiff = document.getElementById("filtro-discrepancia").checked;
 
       const filtrados = alumnosData.filter(r => {
         if (carreraSel && r.Base_Carrera !== carreraSel) return false;
         if (cond && r.Calc_Condicion !== cond) return false;
         if (ing && r.Tipo_Ingresante !== ing) return false;
         if (val && r.Estado_Validacion_Registro !== val) return false;
-        if (soloDiff && !esDiscrepanciaSigu(r)) return false;
         if (q) {
           const hit =
             String(r.Base_Cod_Alumno ?? "").toLowerCase().includes(q) ||
@@ -484,7 +580,7 @@
       const slice = filtrados.slice(inicio, inicio + PAGE_SIZE);
 
       document.querySelector("#tabla-alumnos tbody").innerHTML = slice.map(r => `
-        <tr class="${esDiscrepanciaSigu(r) ? "row-diff" : ""}">
+        <tr>
           <td><strong>${r.Base_Cod_Alumno ?? ""}</strong></td>
           <td class="num">${r.Anio_Cod_Alumno ?? "-"}</td>
           <td>${r.Mat_Periodo ?? ""}</td>
@@ -511,14 +607,227 @@
       document.getElementById("btn-next").disabled = paginaActual >= totalPages;
     }
 
+    function construirArbolTimeline() {
+      const carreraSel = getCarreraSeleccionada();
+      const almF = alumnosData.filter(r =>
+        (!carreraSel || r.Base_Carrera === carreraSel) &&
+        r.Estado_Validacion_Registro !== "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO"
+      );
+      const curF = cursosData.filter(c => !carreraSel || c.Base_Carrera === carreraSel);
+
+      // Mapa de cursos por (alumno|periodo)
+      const cursosPorAlumnoPeriodo = new Map();
+      curF.forEach(c => {
+        const key = `${c.Base_Cod_Alumno}|${c.Mat_Periodo}`;
+        if (!cursosPorAlumnoPeriodo.has(key)) cursosPorAlumnoPeriodo.set(key, []);
+        cursosPorAlumnoPeriodo.get(key).push(c);
+      });
+
+      // Mapa de ruta N1..N4 por Grupo_Inicio
+      const rutaPorGrupo = new Map();
+      gruposData.forEach(g => rutaPorGrupo.set(g.Grupo_Inicio, g));
+
+      // Agrupa: Intake (Grupo_Inicio_Original) -> Mes -> Ciclo -> Cursos/Alumnos
+      const arbol = new Map();
+      const mesesGlobales = new Set();
+      const cursosGlobales = new Set();
+
+      almF.forEach(r => {
+        const intake = r.Grupo_Inicio_Original || "SIN_INTAKE";
+        const mes = r.Mat_Mes_Inicio || "SIN_MES";
+        mesesGlobales.add(mes);
+
+        const gInfo = rutaPorGrupo.get(intake);
+        let cicloLabel = `Periodo ${r.Mat_Periodo}`;
+        if (gInfo) {
+          if (r.Mat_Periodo === gInfo.Periodo_N1) cicloLabel = `Ciclo 1 (${r.Mat_Periodo})`;
+          else if (r.Mat_Periodo === gInfo.Periodo_N2) cicloLabel = `Ciclo 2 (${r.Mat_Periodo})`;
+          else if (r.Mat_Periodo === gInfo.Periodo_N3) cicloLabel = `Ciclo 3 (${r.Mat_Periodo})`;
+          else if (r.Mat_Periodo === gInfo.Periodo_N4) cicloLabel = `Ciclo 4 (${r.Mat_Periodo})`;
+          else cicloLabel = `Ciclo / Periodo ${r.Mat_Periodo}`;
+        }
+
+        if (!arbol.has(intake)) arbol.set(intake, new Map());
+        const mapMes = arbol.get(intake);
+        if (!mapMes.has(mes)) mapMes.set(mes, new Map());
+        const mapCiclo = mapMes.get(mes);
+        if (!mapCiclo.has(cicloLabel)) mapCiclo.set(cicloLabel, { alumnos: [], cursos: new Map() });
+
+        const nodoCiclo = mapCiclo.get(cicloLabel);
+        nodoCiclo.alumnos.push(r);
+
+        const listaCursos = cursosPorAlumnoPeriodo.get(`${r.Base_Cod_Alumno}|${r.Mat_Periodo}`) || [];
+        if (listaCursos.length > 0) {
+          listaCursos.forEach(c => {
+            const codC = c.Cod_Curso || "CURSO";
+            cursosGlobales.add(codC);
+            if (!nodoCiclo.cursos.has(codC)) {
+              nodoCiclo.cursos.set(codC, {
+                cod: codC,
+                nombre: c.Nombre_Curso || codC,
+                creditos: c.Creditos ?? 0,
+                alumnos: []
+              });
+            }
+            nodoCiclo.cursos.get(codC).alumnos.push(r);
+          });
+        } else {
+          const fallbackCod = `MAT-${r.Mat_Periodo}`;
+          if (!nodoCiclo.cursos.has(fallbackCod)) {
+            nodoCiclo.cursos.set(fallbackCod, {
+              cod: fallbackCod,
+              nombre: `MATRÍCULA ${r.Mat_Periodo} (${r.Mat_Estado || "REGISTRO"})`,
+              creditos: r.Cur_Creditos ?? 0,
+              alumnos: []
+            });
+          }
+          nodoCiclo.cursos.get(fallbackCod).alumnos.push(r);
+        }
+      });
+
+      document.getElementById("tl-resumen-conteos").textContent =
+        `${arbol.size} intakes · ${mesesGlobales.size} meses · ${cursosGlobales.size || "sin detalle"} cursos · Clic en un intake para expandir.`;
+
+      return arbol;
+    }
+
+    function renderTimeline() {
+      const arbol = construirArbolTimeline();
+      const intakes = [...arbol.keys()].sort();
+
+      document.getElementById("intake-pills").innerHTML =
+        `<button class="intake-pill ${intakeFiltroActivo === "" ? "active" : ""}" data-intake="">Todos <span class="pill-cnt">${intakes.length}</span></button>` +
+        intakes.map(ik => {
+          const totalAl = new Set(
+            [...arbol.get(ik).values()].flatMap(m => [...m.values()].flatMap(c => c.alumnos.map(a => a.Base_Cod_Alumno)))
+          ).size;
+          return `<button class="intake-pill ${intakeFiltroActivo === ik ? "active" : ""}" data-intake="${ik}">${ik} <span class="pill-cnt">${totalAl} al.</span></button>`;
+        }).join("");
+
+      document.querySelectorAll(".intake-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          intakeFiltroActivo = btn.dataset.intake;
+          renderTimeline();
+        });
+      });
+
+      const visibles = intakeFiltroActivo ? intakes.filter(i => i === intakeFiltroActivo) : intakes;
+
+      document.getElementById("timeline-container").innerHTML = visibles.map(ik => {
+        const mapMes = arbol.get(ik);
+        const abierto = intakesAbiertos.has(ik);
+        const todosAlIk = [...mapMes.values()].flatMap(m => [...m.values()].flatMap(c => c.alumnos));
+        const unicosIk = new Set(todosAlIk.map(a => a.Base_Cod_Alumno)).size;
+
+        let detalleHtml = "";
+        if (abierto) {
+          detalleHtml = `<div class="tl-body">` + [...mapMes.entries()].sort().map(([mes, mapCiclo]) => {
+            const alMes = [...mapCiclo.values()].flatMap(c => c.alumnos);
+            const unicosMes = new Set(alMes.map(a => a.Base_Cod_Alumno)).size;
+
+            const ciclosHtml = [...mapCiclo.entries()].sort().map(([ciclo, nodo]) => {
+              const unicosCiclo = new Set(nodo.alumnos.map(a => a.Base_Cod_Alumno)).size;
+              const tarjetasCursos = [...nodo.cursos.values()].map(cu => {
+                const unicosCurso = new Set(cu.alumnos.map(a => a.Base_Cod_Alumno)).size;
+                return `
+                  <div class="curso-card">
+                    <div>
+                      <div class="curso-top"><span>${cu.cod}</span><span>${cu.creditos} créd.</span></div>
+                      <div class="curso-name">${cu.nombre}</div>
+                    </div>
+                    <div class="curso-foot">
+                      <span><strong>${unicosCurso}</strong> alumno(s)</span>
+                      <button class="btn-primary btn-ver-curso" data-ik="${ik}" data-mes="${mes}" data-ciclo="${ciclo}" data-curso="${cu.cod}">Ver alumnos →</button>
+                    </div>
+                  </div>
+                `;
+              }).join("");
+
+              return `
+                <div class="tl-ciclo-block">
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                    <strong>▾ ${ciclo}</strong>
+                    <span class="sub">${nodo.cursos.size} bloque(s) · ${unicosCiclo} alumno(s)</span>
+                  </div>
+                  <div class="cursos-grid">${tarjetasCursos}</div>
+                </div>
+              `;
+            }).join("");
+
+            return `
+              <div class="tl-mes-block">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                  <strong>Mes de inicio: ${mes}</strong>
+                  <span class="sub">${mapCiclo.size} ciclo(s) · ${unicosMes} alumno(s) único(s)</span>
+                </div>
+                ${ciclosHtml}
+              </div>
+            `;
+          }).join("") + `</div>`;
+        }
+
+        return `
+          <div class="tl-intake-card">
+            <div class="tl-row-head" data-toggle-intake="${ik}">
+              <div>
+                <strong>${abierto ? "▾" : "▸"} ${ik}</strong>
+                <span class="sub" style="margin-left:10px;">${mapMes.size} mes(es) · ${unicosIk} alumno(s) único(s)</span>
+              </div>
+              <button class="btn-primary btn-ver-intake" data-ik="${ik}">Ver ${unicosIk} alumno(s) →</button>
+            </div>
+            ${detalleHtml}
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-toggle-intake]").forEach(el => {
+        el.addEventListener("click", e => {
+          if (e.target.closest(".btn-ver-intake")) return;
+          const ik = el.dataset.toggleIntake;
+          if (intakesAbiertos.has(ik)) intakesAbiertos.delete(ik);
+          else intakesAbiertos.add(ik);
+          renderTimeline();
+        });
+      });
+
+      document.querySelectorAll(".btn-ver-intake").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const ik = btn.dataset.ik;
+          const filas = [...arbol.get(ik).values()].flatMap(m => [...m.values()].flatMap(c => c.alumnos));
+          abrirModalAlumnos(`Intake: ${ik}`, "Todos los registros válidos del grupo de inicio", filas);
+        });
+      });
+
+      document.querySelectorAll(".btn-ver-curso").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const { ik, mes, ciclo, curso } = btn.dataset;
+          const nodo = arbol.get(ik).get(mes).get(ciclo);
+          const cu = nodo.cursos.get(curso);
+          abrirModalAlumnos(`${cu.cod} — ${cu.nombre}`, `${ik} · Mes ${mes} · ${ciclo}`, cu.alumnos);
+        });
+      });
+    }
+
+    document.getElementById("btn-tl-expand").addEventListener("click", () => {
+      const arbol = construirArbolTimeline();
+      arbol.forEach((_, k) => intakesAbiertos.add(k));
+      renderTimeline();
+    });
+    document.getElementById("btn-tl-collapse").addEventListener("click", () => {
+      intakesAbiertos.clear();
+      renderTimeline();
+    });
+
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         const target = btn.dataset.tab;
-        ["resumen", "grupos", "alumnos"].forEach(t => {
+        ["resumen", "grupos", "alumnos", "timeline"].forEach(t => {
           document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== target);
         });
+        if (target === "timeline") renderTimeline();
       });
     });
 
@@ -527,13 +836,14 @@
       renderResumen();
       renderGrupos();
       renderAlumnos(true);
+      if (!document.getElementById("tab-timeline").classList.contains("hidden")) renderTimeline();
     });
 
     ["filtro-periodo-res", "filtro-anio-res"].forEach(id =>
       document.getElementById(id).addEventListener("input", renderResumen)
     );
     document.getElementById("filtro-grupo").addEventListener("input", renderGrupos);
-    ["filtro-alumno", "filtro-condicion", "filtro-ingresante", "filtro-validacion", "filtro-discrepancia"].forEach(id =>
+    ["filtro-alumno", "filtro-condicion", "filtro-ingresante", "filtro-validacion"].forEach(id =>
       document.getElementById(id).addEventListener("input", () => renderAlumnos(true))
     );
 
@@ -547,24 +857,18 @@
     async function init() {
       const estadoEl = document.getElementById("estado-carga");
       const v = Date.now();
-      const [resJson, grpJson, almJson] = await Promise.all([
-        fetch(`${DATA_BASE}/resumen_periodo.json?v=${v}`).then(r => {
-          if (!r.ok) throw new Error(`resumen_periodo.json (${r.status})`);
-          return r.json();
-        }),
-        fetch(`${DATA_BASE}/grupos_niveles.json?v=${v}`).then(r => {
-          if (!r.ok) throw new Error(`grupos_niveles.json (${r.status})`);
-          return r.json();
-        }),
-        fetch(`${DATA_BASE}/trayectoria_alumnos.json?v=${v}`).then(r => {
-          if (!r.ok) throw new Error(`trayectoria_alumnos.json (${r.status})`);
-          return r.json();
-        }),
+
+      const [resJson, grpJson, almJson, curJson] = await Promise.all([
+        fetch(`${DATA_BASE}/resumen_periodo.json?v=${v}`).then(r => r.ok ? r.json() : []),
+        fetch(`${DATA_BASE}/grupos_niveles.json?v=${v}`).then(r => r.ok ? r.json() : []),
+        fetch(`${DATA_BASE}/trayectoria_alumnos.json?v=${v}`).then(r => r.ok ? r.json() : []),
+        fetch(`${DATA_BASE}/cursos_trayectoria.json?v=${v}`).then(r => r.ok ? r.json() : []),
       ]);
 
       resumenData = resJson;
       gruposData = grpJson;
       alumnosData = almJson;
+      cursosData = curJson;
 
       const carreras = [...new Set(resumenData.map(r => r.Base_Carrera).filter(Boolean))].sort();
       const selCarrera = document.getElementById("filtro-carrera-global");
@@ -574,9 +878,7 @@
         opt.textContent = c;
         selCarrera.appendChild(opt);
       });
-      if (carreras.length === 1) {
-        selCarrera.value = carreras[0];
-      }
+      if (carreras.length === 1) selCarrera.value = carreras[0];
 
       const grado = resumenData[0]?.Base_Grado ?? "POSGRADO";
       document.getElementById("subtitulo-carrera").textContent =
@@ -591,7 +893,7 @@
         selAnio.appendChild(opt);
       });
 
-      estadoEl.textContent = `Listo · ${alumnosData.length.toLocaleString("es-PE")} registros`;
+      estadoEl.textContent = `Listo · ${alumnosData.length.toLocaleString("es-PE")} reg.`;
       renderKPIs();
       renderResumen();
       renderGrupos();
