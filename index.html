@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auditoría de Trayectorias Posgrado — NE / RE / PA</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #131c31;
+      --panel-soft: #18233c;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #263552;
+      --accent: #38bdf8;
+      --ne: #38bdf8;
+      --re: #22c55e;
+      --pa: #f59e0b;
+      --no: #f43f5e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #062033;
+      border-color: var(--accent);
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi .label { font-size: 0.73rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .val { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
+    .kpi .hint { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      background: var(--panel-soft);
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    input, select, button.action-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    button.action-btn { cursor: pointer; font-weight: 600; }
+    button.action-btn:hover { border-color: var(--accent); }
+    button.action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.83rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+    .table-wrap {
+      overflow: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      max-height: 68vh;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(38, 53, 82, 0.7);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #090f1d;
+      color: var(--accent);
+      font-weight: 700;
+      z-index: 2;
+    }
+    tr:hover td { background: rgba(56, 189, 248, 0.06); }
+    tr.row-diff td { background: rgba(245, 158, 11, 0.08); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .b-ne { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .b-re { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .b-pa { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    .b-no { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
+    .b-ant { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
+    .pill-pct {
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .hidden { display: none; }
+    .status-pill {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Auditoría de Trayectorias Posgrado — NE / RE / PA</h1>
+      <div class="sub" id="subtitulo-carrera">Inicializando visor...</div>
+    </div>
+    <div class="header-controls">
+      <select id="filtro-carrera-global" title="Filtrar por carrera">
+        <option value="">Todas las carreras</option>
+      </select>
+      <span class="status-pill" id="estado-carga">Cargando JSON...</span>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="resumen">1. Resumen Periodo</button>
+        <button class="tab-btn" data-tab="grupos">2. Grupos (N1–N4)</button>
+        <button class="tab-btn" data-tab="alumnos">3. Auditoría Alumnos</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpi-container"></section>
+
+  <!-- VISTA 1: RESUMEN POR PERIODO -->
+  <section id="tab-resumen">
+    <div class="toolbar">
+      <input type="text" id="filtro-periodo-res" placeholder="Buscar periodo (ej. 2025, 2020)..." />
+      <select id="filtro-anio-res">
+        <option value="">Todos los años</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table id="tabla-resumen">
+        <thead>
+          <tr>
+            <th>Año</th>
+            <th>Periodo</th>
+            <th class="num">Total Cabecera</th>
+            <th class="num">Considerados</th>
+            <th class="num">No Considerados</th>
+            <th class="num">NE</th>
+            <th class="num">RE</th>
+            <th class="num">PA</th>
+            <th class="num">Reserva</th>
+            <th class="num">Retiro</th>
+            <th class="num">Cursos</th>
+            <th class="num">Créditos</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- VISTA 2: GRUPOS Y 4 NIVELES -->
+  <section id="tab-grupos" class="hidden">
+    <div class="toolbar">
+      <input type="text" id="filtro-grupo" placeholder="Buscar Grupo_Inicio (ej. 20192U)..." />
+    </div>
+    <div class="table-wrap">
+      <table id="tabla-grupos">
+        <thead>
+          <tr>
+            <th>Grupo de Inicio</th>
+            <th>Periodo N1</th>
+            <th class="num">Base N1</th>
+            <th>Periodo N2</th>
+            <th class="num">Alumnos N2</th>
+            <th>Periodo N3</th>
+            <th class="num">Alumnos N3</th>
+            <th>Periodo N4</th>
+            <th class="num">Alumnos N4</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- VISTA 3: TRAYECTORIA POR ALUMNO -->
+  <section id="tab-alumnos" class="hidden">
+    <div class="toolbar">
+      <input type="text" id="filtro-alumno" placeholder="Buscar cod_alumno, periodo o grupo..." />
+      <select id="filtro-condicion">
+        <option value="">Condición: Todas</option>
+        <option value="NE">NE (Ingresante)</option>
+        <option value="RE">RE (Promovido)</option>
+        <option value="PA">PA (Reincorporado)</option>
+        <option value="NO_APLICA">NO_APLICA</option>
+      </select>
+      <select id="filtro-ingresante">
+        <option value="">Ingresante: Todos</option>
+        <option value="INGRESANTE NUEVO">INGRESANTE NUEVO</option>
+        <option value="INGRESANTE ANTIGUO">INGRESANTE ANTIGUO</option>
+        <option value="NE_SIN_ANIO_CODIGO">NE_SIN_ANIO_CODIGO</option>
+        <option value="NO_APLICA">NO_APLICA</option>
+      </select>
+      <select id="filtro-validacion">
+        <option value="">Validación: Todas</option>
+        <option value="CONSIDERADO_CON_CURSOS">CONSIDERADO_CON_CURSOS</option>
+        <option value="CONSIDERADO_RESERVA">CONSIDERADO_RESERVA</option>
+        <option value="CONSIDERADO_RETIRO">CONSIDERADO_RETIRO</option>
+        <option value="NO_CONSIDERAR_SIN_CURSO_NI_ESTADO">NO_CONSIDERAR_SIN_CURSO_NI_ESTADO</option>
+      </select>
+      <label class="check-label">
+        <input type="checkbox" id="filtro-discrepancia" />
+        Solo diferencias vs. SIGU
+      </label>
+    </div>
+    <div class="table-wrap">
+      <table id="tabla-alumnos">
+        <thead>
+          <tr>
+            <th>Cod Alumno</th>
+            <th class="num">Año Cód.</th>
+            <th>Periodo</th>
+            <th>Estado Mat.</th>
+            <th class="num">Cursos</th>
+            <th class="num">Créditos</th>
+            <th>Validación Registro</th>
+            <th class="num">Seq</th>
+            <th>Prev.</th>
+            <th>Calc. Condición</th>
+            <th>Tipo Ingresante</th>
+            <th>Condición SIGU</th>
+            <th>Grupo Inicio Orig.</th>
+            <th>Grupo Inicio Vig.</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      <span id="info-paginacion">Mostrando 0 registros</span>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="action-btn" id="btn-prev">← Anterior</button>
+        <span id="num-pagina">Página 1</span>
+        <button class="action-btn" id="btn-next">Siguiente →</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Lee los JSON ubicados en la raíz del repositorio/despliegue en Vercel
+    const DATA_BASE = ".";
+    const PAGE_SIZE = 250;
+
+    let resumenData = [];
+    let gruposData = [];
+    let alumnosData = [];
+    let paginaActual = 1;
+
+    function badgeCondicion(c) {
+      if (c === "NE") return `<span class="badge b-ne">NE</span>`;
+      if (c === "RE") return `<span class="badge b-re">RE</span>`;
+      if (c === "PA") return `<span class="badge b-pa">PA</span>`;
+      return `<span class="badge b-no">${c ?? "-"}</span>`;
+    }
+
+    function badgeIngresante(t) {
+      if (t === "INGRESANTE ANTIGUO") return `<span class="badge b-ant">INGRESANTE ANTIGUO</span>`;
+      return t ?? "-";
+    }
+
+    function esDiscrepanciaSigu(r) {
+      if (!r.Calc_Condicion || r.Calc_Condicion === "NO_APLICA") return false;
+      const sigu = String(r.SIGU_Condicion_Raw ?? "").toUpperCase();
+      if (r.Calc_Condicion === "NE" && !sigu.includes("INGRES")) return true;
+      if (r.Calc_Condicion === "RE" && !sigu.includes("PROMOV") && !sigu.includes("REGULAR")) return true;
+      if (r.Calc_Condicion === "PA" && !sigu.includes("REINCORP")) return true;
+      return false;
+    }
+
+    function fmtPct(parte, base) {
+      if (!parte || !base) return "";
+      const pct = Math.round((Number(parte) / Number(base)) * 100);
+      return `<span class="pill-pct">(${pct}%)</span>`;
+    }
+
+    function getCarreraSeleccionada() {
+      return document.getElementById("filtro-carrera-global").value;
+    }
+
+    function renderKPIs() {
+      const carreraSel = getCarreraSeleccionada();
+      const resF = resumenData.filter(r => !carreraSel || r.Base_Carrera === carreraSel);
+      const grpF = gruposData.filter(r => !carreraSel || r.Base_Carrera === carreraSel);
+      const almF = alumnosData.filter(r => !carreraSel || r.Base_Carrera === carreraSel);
+
+      const alumnosUnicos = new Set(almF.map(r => r.Base_Cod_Alumno)).size;
+      const totalNE = resF.reduce((a, b) => a + (Number(b.NE_Ingresantes) || 0), 0);
+      const totalRE = resF.reduce((a, b) => a + (Number(b.RE_Promovidos) || 0), 0);
+      const totalPA = resF.reduce((a, b) => a + (Number(b.PA_Reincorporados) || 0), 0);
+      const totalNoCons = resF.reduce((a, b) => a + (Number(b.Alumnos_No_Considerados) || 0), 0);
+      const ingAntiguos = new Set(
+        almF.filter(r => r.Tipo_Ingresante === "INGRESANTE ANTIGUO").map(r => r.Base_Cod_Alumno)
+      ).size;
+
+      document.getElementById("kpi-container").innerHTML = `
+        <div class="kpi">
+          <div class="label">Grupos de Inicio</div>
+          <div class="val">${grpF.length}</div>
+          <div class="hint">Cohortes detectadas</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Alumnos Únicos</div>
+          <div class="val">${alumnosUnicos.toLocaleString("es-PE")}</div>
+          <div class="hint">${almF.length.toLocaleString("es-PE")} registros alumno-periodo</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Acum. NE / RE / PA</div>
+          <div class="val">${totalNE} / ${totalRE} / ${totalPA}</div>
+          <div class="hint">Matrículas válidas</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Ingresantes Antiguos</div>
+          <div class="val">${ingAntiguos}</div>
+          <div class="hint">Año código &lt; año 1ra mat.</div>
+        </div>
+        <div class="kpi">
+          <div class="label">No Considerados</div>
+          <div class="val">${totalNoCons}</div>
+          <div class="hint">Sin curso, reserva ni retiro</div>
+        </div>
+      `;
+    }
+
+    function renderResumen() {
+      const carreraSel = getCarreraSeleccionada();
+      const q = document.getElementById("filtro-periodo-res").value.trim().toLowerCase();
+      const anio = document.getElementById("filtro-anio-res").value;
+
+      const rows = resumenData.filter(r => {
+        const okC = !carreraSel || r.Base_Carrera === carreraSel;
+        const okP = !q || String(r.Mat_Periodo ?? "").toLowerCase().includes(q);
+        const okA = !anio || String(r.Mat_Anio ?? "") === anio;
+        return okC && okP && okA;
+      });
+
+      document.querySelector("#tabla-resumen tbody").innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.Mat_Anio ?? ""}</td>
+          <td><strong>${r.Mat_Periodo ?? ""}</strong></td>
+          <td class="num">${r.Total_Alumnos_Cabecera ?? 0}</td>
+          <td class="num">${r.Matriculados_Considerados ?? 0}</td>
+          <td class="num">${r.Alumnos_No_Considerados ?? 0}</td>
+          <td class="num">${r.NE_Ingresantes ?? 0}</td>
+          <td class="num">${r.RE_Promovidos ?? 0}</td>
+          <td class="num">${r.PA_Reincorporados ?? 0}</td>
+          <td class="num">${r.Alumnos_Reserva ?? 0}</td>
+          <td class="num">${r.Alumnos_Retiro ?? 0}</td>
+          <td class="num">${r.Total_Cursos ?? 0}</td>
+          <td class="num">${r.Total_Creditos ?? 0}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderGrupos() {
+      const carreraSel = getCarreraSeleccionada();
+      const q = document.getElementById("filtro-grupo").value.trim().toLowerCase();
+
+      const rows = gruposData.filter(r => {
+        const okC = !carreraSel || r.Base_Carrera === carreraSel;
+        const okG = !q || String(r.Grupo_Inicio ?? "").toLowerCase().includes(q);
+        return okC && okG;
+      });
+
+      document.querySelector("#tabla-grupos tbody").innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${r.Grupo_Inicio ?? ""}</strong></td>
+          <td>${r.Periodo_N1 ?? "-"}</td>
+          <td class="num"><strong>${r.Alumnos_N1 ?? 0}</strong></td>
+          <td>${r.Periodo_N2 ?? "-"}</td>
+          <td class="num">${r.Alumnos_N2 ?? "-"}${fmtPct(r.Alumnos_N2, r.Alumnos_N1)}</td>
+          <td>${r.Periodo_N3 ?? "-"}</td>
+          <td class="num">${r.Alumnos_N3 ?? "-"}${fmtPct(r.Alumnos_N3, r.Alumnos_N1)}</td>
+          <td>${r.Periodo_N4 ?? "-"}</td>
+          <td class="num">${r.Alumnos_N4 ?? "-"}${fmtPct(r.Alumnos_N4, r.Alumnos_N1)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAlumnos(resetPage = false) {
+      if (resetPage) paginaActual = 1;
+      const carreraSel = getCarreraSeleccionada();
+      const q = document.getElementById("filtro-alumno").value.trim().toLowerCase();
+      const cond = document.getElementById("filtro-condicion").value;
+      const ing = document.getElementById("filtro-ingresante").value;
+      const val = document.getElementById("filtro-validacion").value;
+      const soloDiff = document.getElementById("filtro-discrepancia").checked;
+
+      const filtrados = alumnosData.filter(r => {
+        if (carreraSel && r.Base_Carrera !== carreraSel) return false;
+        if (cond && r.Calc_Condicion !== cond) return false;
+        if (ing && r.Tipo_Ingresante !== ing) return false;
+        if (val && r.Estado_Validacion_Registro !== val) return false;
+        if (soloDiff && !esDiscrepanciaSigu(r)) return false;
+        if (q) {
+          const hit =
+            String(r.Base_Cod_Alumno ?? "").toLowerCase().includes(q) ||
+            String(r.Mat_Periodo ?? "").toLowerCase().includes(q) ||
+            String(r.Grupo_Inicio_Original ?? "").toLowerCase().includes(q) ||
+            String(r.Grupo_Inicio_Vigente ?? "").toLowerCase().includes(q);
+          if (!hit) return false;
+        }
+        return true;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtrados.length / PAGE_SIZE));
+      if (paginaActual > totalPages) paginaActual = totalPages;
+      const inicio = (paginaActual - 1) * PAGE_SIZE;
+      const slice = filtrados.slice(inicio, inicio + PAGE_SIZE);
+
+      document.querySelector("#tabla-alumnos tbody").innerHTML = slice.map(r => `
+        <tr class="${esDiscrepanciaSigu(r) ? "row-diff" : ""}">
+          <td><strong>${r.Base_Cod_Alumno ?? ""}</strong></td>
+          <td class="num">${r.Anio_Cod_Alumno ?? "-"}</td>
+          <td>${r.Mat_Periodo ?? ""}</td>
+          <td>${r.Mat_Estado ?? ""}</td>
+          <td class="num">${r.Cur_Cantidad ?? 0}</td>
+          <td class="num">${r.Cur_Creditos ?? 0}</td>
+          <td>${r.Estado_Validacion_Registro ?? ""}</td>
+          <td class="num">${r.Seq_Num_Valida ?? "-"}</td>
+          <td>${r.Seq_Periodo_Prev_Valido ?? "-"}</td>
+          <td>${badgeCondicion(r.Calc_Condicion)}</td>
+          <td>${badgeIngresante(r.Tipo_Ingresante)}</td>
+          <td>${r.SIGU_Condicion_Raw ?? "-"}</td>
+          <td>${r.Grupo_Inicio_Original ?? "-"}</td>
+          <td>${r.Grupo_Inicio_Vigente ?? "-"}</td>
+        </tr>
+      `).join("");
+
+      const desde = filtrados.length === 0 ? 0 : inicio + 1;
+      const hasta = Math.min(inicio + PAGE_SIZE, filtrados.length);
+      document.getElementById("info-paginacion").textContent =
+        `Mostrando ${desde}–${hasta} de ${filtrados.length.toLocaleString("es-PE")} registros`;
+      document.getElementById("num-pagina").textContent = `Página ${paginaActual} de ${totalPages}`;
+      document.getElementById("btn-prev").disabled = paginaActual <= 1;
+      document.getElementById("btn-next").disabled = paginaActual >= totalPages;
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["resumen", "grupos", "alumnos"].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== target);
+        });
+      });
+    });
+
+    document.getElementById("filtro-carrera-global").addEventListener("change", () => {
+      renderKPIs();
+      renderResumen();
+      renderGrupos();
+      renderAlumnos(true);
+    });
+
+    ["filtro-periodo-res", "filtro-anio-res"].forEach(id =>
+      document.getElementById(id).addEventListener("input", renderResumen)
+    );
+    document.getElementById("filtro-grupo").addEventListener("input", renderGrupos);
+    ["filtro-alumno", "filtro-condicion", "filtro-ingresante", "filtro-validacion", "filtro-discrepancia"].forEach(id =>
+      document.getElementById(id).addEventListener("input", () => renderAlumnos(true))
+    );
+
+    document.getElementById("btn-prev").addEventListener("click", () => {
+      if (paginaActual > 1) { paginaActual--; renderAlumnos(false); }
+    });
+    document.getElementById("btn-next").addEventListener("click", () => {
+      paginaActual++; renderAlumnos(false);
+    });
+
+    async function init() {
+      const estadoEl = document.getElementById("estado-carga");
+      const v = Date.now();
+      const [resJson, grpJson, almJson] = await Promise.all([
+        fetch(`${DATA_BASE}/resumen_periodo.json?v=${v}`).then(r => {
+          if (!r.ok) throw new Error(`resumen_periodo.json (${r.status})`);
+          return r.json();
+        }),
+        fetch(`${DATA_BASE}/grupos_niveles.json?v=${v}`).then(r => {
+          if (!r.ok) throw new Error(`grupos_niveles.json (${r.status})`);
+          return r.json();
+        }),
+        fetch(`${DATA_BASE}/trayectoria_alumnos.json?v=${v}`).then(r => {
+          if (!r.ok) throw new Error(`trayectoria_alumnos.json (${r.status})`);
+          return r.json();
+        }),
+      ]);
+
+      resumenData = resJson;
+      gruposData = grpJson;
+      alumnosData = almJson;
+
+      const carreras = [...new Set(resumenData.map(r => r.Base_Carrera).filter(Boolean))].sort();
+      const selCarrera = document.getElementById("filtro-carrera-global");
+      carreras.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        selCarrera.appendChild(opt);
+      });
+      if (carreras.length === 1) {
+        selCarrera.value = carreras[0];
+      }
+
+      const grado = resumenData[0]?.Base_Grado ?? "POSGRADO";
+      document.getElementById("subtitulo-carrera").textContent =
+        `${grado} · ${carreras.length === 1 ? carreras[0] : carreras.length + " programas"}`;
+
+      const anios = [...new Set(resumenData.map(r => r.Mat_Anio).filter(Boolean))].sort((a, b) => b - a);
+      const selAnio = document.getElementById("filtro-anio-res");
+      anios.forEach(a => {
+        const opt = document.createElement("option");
+        opt.value = String(a);
+        opt.textContent = String(a);
+        selAnio.appendChild(opt);
+      });
+
+      estadoEl.textContent = `Listo · ${alumnosData.length.toLocaleString("es-PE")} registros`;
+      renderKPIs();
+      renderResumen();
+      renderGrupos();
+      renderAlumnos(true);
+    }
+
+    init().catch(err => {
+      document.getElementById("estado-carga").textContent = "Error: " + err.message;
+    });
+  </script>
+</body>
+</html>
