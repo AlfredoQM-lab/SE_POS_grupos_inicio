@@ -468,17 +468,12 @@
       return document.getElementById("filtro-carrera-global").value;
     }
 
+    // Lee el ciclo directo desde cursos_trayectoria.json (campo Ciclo_Curso o respaldo Ciclo_Curso_Inferido)
     function resolverCicloCurso(cursoObj) {
-      const cic = Number(cursoObj?.Ciclo_Curso_Inferido);
-      if (cic >= 1 && cic <= 4) return cic;
-
-      const cod = String(cursoObj?.Cod_Curso ?? "");
-      const m = cod.match(/[A-Za-z]+(\d)/);
-      if (m) {
-        const d = Number(m[1]);
-        if (d >= 1 && d <= 4) return d;
-      }
-      return null;
+      const raw = cursoObj?.Ciclo_Curso ?? cursoObj?.Ciclo_Curso_Inferido;
+      if (raw === null || raw === undefined || String(raw).trim() === "") return null;
+      const cic = Number(raw);
+      return Number.isFinite(cic) && cic > 0 ? cic : null;
     }
 
     function obtenerInfoCursosPeriodo(codAlumno, periodo, carreraSel) {
@@ -508,9 +503,10 @@
       return { cursos: lista, cicloModal };
     }
 
+    // Busca qué cohortes (Grupo_Inicio) estaban cursando ese nivel (N1..N4) en `periodo`
     function detectarCohortesDestino(periodo, cicloModal, grupoOrig, carreraSel) {
       const grpF = gruposData.filter(g => !carreraSel || g.Base_Carrera === carreraSel);
-      if (!cicloModal) return [];
+      if (!cicloModal || cicloModal < 1 || cicloModal > 4) return [];
 
       const campoPeriodo = `Periodo_N${cicloModal}`;
       const campoAlumnos = `Alumnos_N${cicloModal}`;
@@ -796,14 +792,14 @@
         const estaMatriculado = reg && reg.Estado_Validacion_Registro !== "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO";
 
         const infoCursos = estaMatriculado ? obtenerInfoCursosPeriodo(cod, per, carreraSel) : { cursos: [], cicloModal: null };
-        const cicloLlevado = infoCursos.cicloModal || (reg?.Seq_Num_Valida <= 4 ? reg.Seq_Num_Valida : null);
+        const cicloLlevado = infoCursos.cicloModal;
         const cohortesDest = estaMatriculado ? detectarCohortesDestino(per, cicloLlevado, grupoOrig, carreraSel) : [];
 
         let htmlCohorte = "";
         let esAcopladoOtraCohorte = false;
 
         if (estaMatriculado) {
-          const coincideConOriginal = nivelGrpObj && (!cicloLlevado || nivelGrpObj.num === cicloLlevado);
+          const coincideConOriginal = nivelGrpObj && cicloLlevado && nivelGrpObj.num === cicloLlevado;
           if (coincideConOriginal) {
             htmlCohorte = `<div class="step-cohorte"><span class="badge b-ok">En cohorte orig. · N${nivelGrpObj.num}</span></div>`;
           } else if (cohortesDest.length > 0) {
@@ -817,13 +813,13 @@
                 </span>
               </div>`;
           } else if (cicloLlevado) {
-            htmlCohorte = `<div class="step-cohorte"><span class="sub">Nivel cursado: <strong>Ciclo ${cicloLlevado}</strong></span></div>`;
+            htmlCohorte = `<div class="step-cohorte"><span class="sub">Ciclo reportado: <strong>Ciclo ${cicloLlevado}</strong></span></div>`;
           }
         }
 
         const cursosMiniHtml = infoCursos.cursos.length > 0
           ? `<div class="cursos-mini">` + infoCursos.cursos.slice(0, 3).map(c =>
-              `<span>• <strong>${c.Cod_Curso}</strong> (${c._cicloResuelto ? `C${c._cicloResuelto}` : "C?"})</span>`
+              `<span>• <strong>${c.Cod_Curso}</strong> (${c._cicloResuelto ? `C${c._cicloResuelto}` : "—"})</span>`
             ).join("") + (infoCursos.cursos.length > 3 ? `<span>+ ${infoCursos.cursos.length - 3} curso(s) más</span>` : "") + `</div>`
           : "";
 
@@ -860,15 +856,15 @@
         const nivelGrpObj = mapaNiveles.get(r.Mat_Periodo);
         const estaMatriculado = r.Estado_Validacion_Registro !== "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO";
         const infoCursos = estaMatriculado ? obtenerInfoCursosPeriodo(cod, r.Mat_Periodo, carreraSel) : { cursos: [], cicloModal: null };
-        const cicloLlevado = infoCursos.cicloModal || (r.Seq_Num_Valida <= 4 ? r.Seq_Num_Valida : null);
+        const cicloLlevado = infoCursos.cicloModal;
         const cohortesDest = estaMatriculado ? detectarCohortesDestino(r.Mat_Periodo, cicloLlevado, grupoOrig, carreraSel) : [];
 
         const cohorteTexto = !estaMatriculado ? "—" :
-          (nivelGrpObj && (!cicloLlevado || nivelGrpObj.num === cicloLlevado))
+          (nivelGrpObj && cicloLlevado && nivelGrpObj.num === cicloLlevado)
             ? `${grupoOrig} (N${nivelGrpObj.num})`
             : cohortesDest.length > 0
               ? `${cohortesDest.map(c => c.grupo).join(" / ")} (N${cicloLlevado})`
-              : (cicloLlevado ? `Nivel cursado: N${cicloLlevado}` : "Sin detalle de curso");
+              : (cicloLlevado ? `Ciclo ${cicloLlevado}` : "Sin ciclo en curso");
 
         return `
           <tr>
@@ -904,14 +900,14 @@
         </div>
 
         <div class="cotejo-card">
-          <h3>Detalle paso a paso (Nivel del grupo original vs. Nivel cursado y Cohorte destino)</h3>
+          <h3>Detalle paso a paso (Nivel del grupo original vs. Ciclo del curso y Cohorte destino)</h3>
           <div class="table-wrap" style="margin-top:10px;max-height:42vh;">
             <table>
               <thead>
                 <tr>
                   <th>Periodo</th>
                   <th>Nivel Grupo Orig.</th>
-                  <th>Nivel Cursado</th>
+                  <th>Ciclo Curso</th>
                   <th>Cohorte a la que se unió</th>
                   <th>Estado Mat.</th>
                   <th class="num">Cursos</th>
@@ -932,12 +928,11 @@
           const per = el.dataset.perModal;
           const reg = mapAlumnoPorPeriodo.get(per);
           const infoCursos = obtenerInfoCursosPeriodo(cod, per, carreraSel);
-          const nivelGrpObj = mapaNiveles.get(per);
-          const cicloLlevado = infoCursos.cicloModal || (reg?.Seq_Num_Valida <= 4 ? reg.Seq_Num_Valida : null);
+          const cicloLlevado = infoCursos.cicloModal;
           const cohortesDest = detectarCohortesDestino(per, cicloLlevado, grupoOrig, carreraSel);
           const cohorteTxt = cohortesDest.length > 0
             ? `Cohorte: ${cohortesDest[0].grupo} (N${cicloLlevado})`
-            : (cicloLlevado ? `Ciclo ${cicloLlevado}` : "");
+            : (cicloLlevado ? `Ciclo ${cicloLlevado}` : "Ciclo sin especificar");
           abrirModalCursosPeriodo(cod, per, reg, infoCursos, cohorteTxt);
         });
       });
