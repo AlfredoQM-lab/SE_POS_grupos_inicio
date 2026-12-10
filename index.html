@@ -118,7 +118,6 @@
     .b-ant { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
     .b-join { background: rgba(192, 132, 252, 0.22); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.45); }
     .b-ok { background: rgba(34, 197, 94, 0.14); color: #86efac; }
-    .b-warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
     .pill-pct { font-size: 0.73rem; color: var(--muted); margin-left: 4px; }
     .pagination {
       display: flex; justify-content: space-between; align-items: center;
@@ -175,9 +174,22 @@
       border-radius: 10px;
       padding: 10px 12px;
       flex-shrink: 0;
+      transition: border-color 0.15s ease, transform 0.15s ease;
     }
-    .step-node.matriculado { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.06); }
-    .step-node.acoplado { border-color: rgba(192, 132, 252, 0.75); background: rgba(192, 132, 252, 0.08); }
+    .step-node.matriculado {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: rgba(34, 197, 94, 0.06);
+      cursor: pointer;
+    }
+    .step-node.matriculado:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .step-node.acoplado {
+      border-color: rgba(192, 132, 252, 0.75);
+      background: rgba(192, 132, 252, 0.08);
+      cursor: pointer;
+    }
     .step-node.ausente { border-style: dashed; opacity: 0.85; }
     .step-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 700; }
     .step-sub { font-size: 0.74rem; color: var(--muted); margin-top: 4px; }
@@ -196,6 +208,45 @@
       flex-direction: column;
       gap: 2px;
     }
+    .ver-detalle-link {
+      margin-top: 7px;
+      font-size: 0.72rem;
+      color: var(--accent);
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    /* MODAL DETALLE CURSOS DEL PERIODO */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: min(780px, 100%);
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-body { padding: 14px 16px; overflow: auto; }
     .hidden { display: none; }
   </style>
 </head>
@@ -356,6 +407,34 @@
     </div>
   </section>
 
+  <!-- MODAL DETALLE DE CURSOS DEL PERIODO -->
+  <div class="modal-backdrop" id="modal-cursos-periodo">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="mc-titulo">Detalle de cursos</h2>
+          <div class="sub" id="mc-subtitulo"></div>
+        </div>
+        <button class="action-btn" id="btn-cerrar-mc">Cerrar ✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="table-wrap" style="max-height:58vh;">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Curso</th>
+                <th>Ciclo Curso</th>
+                <th class="num">Créditos</th>
+              </tr>
+            </thead>
+            <tbody id="mc-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DATA_BASE = ".";
     const PAGE_SIZE = 250;
@@ -389,20 +468,34 @@
       return document.getElementById("filtro-carrera-global").value;
     }
 
-    // Deduce el ciclo real (1..4) llevado por un alumno en un periodo a partir de cursos_trayectoria.json
+    function resolverCicloCurso(cursoObj) {
+      const cic = Number(cursoObj?.Ciclo_Curso_Inferido);
+      if (cic >= 1 && cic <= 4) return cic;
+
+      const cod = String(cursoObj?.Cod_Curso ?? "");
+      const m = cod.match(/[A-Za-z]+(\d)/);
+      if (m) {
+        const d = Number(m[1]);
+        if (d >= 1 && d <= 4) return d;
+      }
+      return null;
+    }
+
     function obtenerInfoCursosPeriodo(codAlumno, periodo, carreraSel) {
-      const lista = cursosData.filter(c =>
-        c.Base_Cod_Alumno === codAlumno &&
-        c.Mat_Periodo === periodo &&
-        (!carreraSel || c.Base_Carrera === carreraSel)
-      );
+      const lista = cursosData
+        .filter(c =>
+          c.Base_Cod_Alumno === codAlumno &&
+          c.Mat_Periodo === periodo &&
+          (!carreraSel || c.Base_Carrera === carreraSel)
+        )
+        .map(c => ({ ...c, _cicloResuelto: resolverCicloCurso(c) }));
+
       if (lista.length === 0) return { cursos: [], cicloModal: null };
 
       const conteoCiclos = new Map();
       lista.forEach(c => {
-        const cic = Number(c.Ciclo_Curso_Inferido);
-        if (cic >= 1 && cic <= 4) {
-          conteoCiclos.set(cic, (conteoCiclos.get(cic) || 0) + 1);
+        if (c._cicloResuelto) {
+          conteoCiclos.set(c._cicloResuelto, (conteoCiclos.get(c._cicloResuelto) || 0) + 1);
         }
       });
 
@@ -415,7 +508,6 @@
       return { cursos: lista, cicloModal };
     }
 
-    // Busca qué cohortes (Grupo_Inicio) estaban cursando exactamente `cicloModal` (N1..N4) en `periodo`
     function detectarCohortesDestino(periodo, cicloModal, grupoOrig, carreraSel) {
       const grpF = gruposData.filter(g => !carreraSel || g.Base_Carrera === carreraSel);
       if (!cicloModal) return [];
@@ -423,7 +515,7 @@
       const campoPeriodo = `Periodo_N${cicloModal}`;
       const campoAlumnos = `Alumnos_N${cicloModal}`;
 
-      const candidatas = grpF
+      return grpF
         .filter(g => g[campoPeriodo] === periodo)
         .map(g => ({
           grupo: g.Grupo_Inicio,
@@ -431,9 +523,34 @@
           esOriginal: g.Grupo_Inicio === grupoOrig
         }))
         .sort((a, b) => (b.esOriginal - a.esOriginal) || (b.alumnos - a.alumnos));
-
-      return candidatas;
     }
+
+    function abrirModalCursosPeriodo(codAlumno, periodo, reg, infoCursos, cohorteTexto) {
+      document.getElementById("mc-titulo").textContent = `Alumno ${codAlumno} · Periodo ${periodo}`;
+      document.getElementById("mc-subtitulo").textContent =
+        `Condición: ${reg.Calc_Condicion} · Seq #${reg.Seq_Num_Valida ?? "-"} · ${cohorteTexto || ""}`;
+
+      const filas = infoCursos.cursos.length > 0
+        ? infoCursos.cursos.map(c => `
+            <tr>
+              <td><strong>${c.Cod_Curso ?? ""}</strong></td>
+              <td>${c.Nombre_Curso ?? c.Cod_Curso ?? ""}</td>
+              <td>${c._cicloResuelto ? `<span class="badge b-ne">Ciclo ${c._cicloResuelto}</span>` : "—"}</td>
+              <td class="num">${c.Creditos ?? 0}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="4" class="sub">No hay cursos detallados en cursos_trayectoria.json para este periodo (${reg.Cur_Cantidad ?? 0} curso(s) reportados en matrícula).</td></tr>`;
+
+      document.getElementById("mc-tbody").innerHTML = filas;
+      document.getElementById("modal-cursos-periodo").classList.add("open");
+    }
+
+    document.getElementById("btn-cerrar-mc").addEventListener("click", () => {
+      document.getElementById("modal-cursos-periodo").classList.remove("open");
+    });
+    document.getElementById("modal-cursos-periodo").addEventListener("click", e => {
+      if (e.target.id === "modal-cursos-periodo") e.currentTarget.classList.remove("open");
+    });
 
     function renderKPIs() {
       const carreraSel = getCarreraSeleccionada();
@@ -682,7 +799,6 @@
         const cicloLlevado = infoCursos.cicloModal || (reg?.Seq_Num_Valida <= 4 ? reg.Seq_Num_Valida : null);
         const cohortesDest = estaMatriculado ? detectarCohortesDestino(per, cicloLlevado, grupoOrig, carreraSel) : [];
 
-        // Determina si sigue en su cohorte original o se acopló a otra cohorte
         let htmlCohorte = "";
         let esAcopladoOtraCohorte = false;
 
@@ -707,12 +823,16 @@
 
         const cursosMiniHtml = infoCursos.cursos.length > 0
           ? `<div class="cursos-mini">` + infoCursos.cursos.slice(0, 3).map(c =>
-              `<span>• <strong>${c.Cod_Curso}</strong> (C${c.Ciclo_Curso_Inferido || "?"})</span>`
+              `<span>• <strong>${c.Cod_Curso}</strong> (${c._cicloResuelto ? `C${c._cicloResuelto}` : "C?"})</span>`
             ).join("") + (infoCursos.cursos.length > 3 ? `<span>+ ${infoCursos.cursos.length - 3} curso(s) más</span>` : "") + `</div>`
           : "";
 
+        const detalleLinkHtml = estaMatriculado
+          ? `<span class="ver-detalle-link">Ver ${infoCursos.cursos.length || reg.Cur_Cantidad || 0} curso(s) →</span>`
+          : "";
+
         return `
-          <div class="step-node ${estaMatriculado ? (esAcopladoOtraCohorte ? "acoplado" : "matriculado") : "ausente"}">
+          <div class="step-node ${estaMatriculado ? (esAcopladoOtraCohorte ? "acoplado" : "matriculado") : "ausente"}" ${estaMatriculado ? `data-per-modal="${per}"` : ""}>
             <div class="step-top">
               <span>${per}</span>
               <span>${estaMatriculado ? "✓ Matriculado" : "— Sin mat."}</span>
@@ -731,6 +851,7 @@
             </div>
             ${htmlCohorte}
             ${cursosMiniHtml}
+            ${detalleLinkHtml}
           </div>
         `;
       }).join("");
@@ -805,6 +926,21 @@
           </div>
         </div>
       `;
+
+      document.querySelectorAll(".step-node[data-per-modal]").forEach(el => {
+        el.addEventListener("click", () => {
+          const per = el.dataset.perModal;
+          const reg = mapAlumnoPorPeriodo.get(per);
+          const infoCursos = obtenerInfoCursosPeriodo(cod, per, carreraSel);
+          const nivelGrpObj = mapaNiveles.get(per);
+          const cicloLlevado = infoCursos.cicloModal || (reg?.Seq_Num_Valida <= 4 ? reg.Seq_Num_Valida : null);
+          const cohortesDest = detectarCohortesDestino(per, cicloLlevado, grupoOrig, carreraSel);
+          const cohorteTxt = cohortesDest.length > 0
+            ? `Cohorte: ${cohortesDest[0].grupo} (N${cicloLlevado})`
+            : (cicloLlevado ? `Ciclo ${cicloLlevado}` : "");
+          abrirModalCursosPeriodo(cod, per, reg, infoCursos, cohorteTxt);
+        });
+      });
     }
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
