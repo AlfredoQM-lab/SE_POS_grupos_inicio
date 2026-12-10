@@ -39,17 +39,18 @@
     }
     h1 { font-size: 1.25rem; font-weight: 700; }
     h2 { font-size: 1.05rem; font-weight: 700; }
-    .sub { color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
+    h3 { font-size: 0.92rem; font-weight: 700; color: var(--accent); }
+    .sub { color: var(--muted); font-size: 0.83rem; margin-top: 2px; }
     .header-controls, .tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .tab-btn {
       background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 8px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
     }
     .tab-btn:hover { border-color: var(--accent); }
     .tab-btn.active { background: var(--accent); color: #062033; border-color: var(--accent); }
@@ -87,20 +88,10 @@
       border-radius: 7px;
       font-size: 0.84rem;
     }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
     button.action-btn { cursor: pointer; font-weight: 600; }
     button.action-btn:hover { border-color: var(--accent); }
     button.action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: var(--accent);
-      color: #7dd3fc;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 5px 10px;
-      border-radius: 7px;
-      font-size: 0.78rem;
-    }
-    .btn-primary:hover { background: var(--accent); color: #062033; }
     .table-wrap {
       overflow: auto;
       background: var(--panel);
@@ -124,6 +115,8 @@
     .b-pa { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
     .b-no { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
     .b-ant { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
+    .b-ok { background: rgba(34, 197, 94, 0.14); color: #86efac; }
+    .b-warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
     .pill-pct { font-size: 0.73rem; color: var(--muted); margin-left: 4px; }
     .pagination {
       display: flex; justify-content: space-between; align-items: center;
@@ -134,99 +127,67 @@
       background: var(--panel); border: 1px solid var(--border); color: var(--muted);
     }
 
-    /* LÍNEA DE TIEMPO */
-    .tl-box {
+    /* COTEJO ALUMNO VS GRUPO */
+    .cotejo-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .cotejo-card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
+      padding: 15px;
     }
-    .tl-header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; margin-bottom: 14px;
+    .ficha-alumno {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
     }
-    .intake-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .intake-pill {
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .nivel-chip {
       background: var(--card);
       border: 1px solid var(--border);
-      color: var(--text);
-      padding: 7px 12px;
       border-radius: 9px;
-      cursor: pointer;
-      font-size: 0.82rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+      padding: 8px 12px;
+      min-width: 140px;
     }
-    .intake-pill.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
-    .pill-cnt {
-      background: rgba(56, 189, 248, 0.18);
-      color: #7dd3fc;
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-size: 0.73rem;
-      font-weight: 700;
+    .nivel-chip.activo { border-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
+    .nivel-chip .n-tag { font-size: 0.72rem; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+    .nivel-chip .n-per { font-size: 0.95rem; font-weight: 700; margin-top: 2px; }
+    .nivel-chip .n-cnt { font-size: 0.75rem; color: var(--muted); }
+
+    .timeline-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-top: 10px;
     }
-    .tl-intake-card {
+    .step-node {
+      min-width: 175px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
-      margin-bottom: 12px;
-      overflow: hidden;
-    }
-    .tl-row-head {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; padding: 11px 14px; cursor: pointer; background: rgba(15, 23, 42, 0.8);
-    }
-    .tl-row-head:hover { background: rgba(56, 189, 248, 0.06); }
-    .tl-body { padding: 12px 16px; border-top: 1px solid var(--border); }
-    .tl-mes-block {
-      border-left: 2px solid var(--border);
-      padding-left: 14px;
-      margin-bottom: 12px;
-    }
-    .tl-ciclo-block {
-      background: var(--panel-soft);
-      border: 1px solid var(--border);
-      border-radius: 8px;
       padding: 10px 12px;
-      margin-top: 8px;
+      flex-shrink: 0;
     }
-    .cursos-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .curso-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .curso-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--accent); font-weight: 700; }
-    .curso-name { font-size: 0.82rem; font-weight: 600; color: var(--text); }
-    .curso-foot { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--muted); }
+    .step-node.matriculado { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.06); }
+    .step-node.ausente { border-style: dashed; opacity: 0.85; }
+    .step-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 700; }
+    .step-sub { font-size: 0.74rem; color: var(--muted); margin-top: 4px; }
+    .step-meta { font-size: 0.73rem; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 
-    /* MODAL */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
-      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-      width: min(860px, 100%); max-height: 82vh; display: flex; flex-direction: column; overflow: hidden;
-    }
-    .modal-head {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 16px; border-bottom: 1px solid var(--border);
-    }
-    .modal-body { padding: 14px 16px; overflow: auto; }
     .hidden { display: none; }
   </style>
 </head>
@@ -245,7 +206,7 @@
         <button class="tab-btn active" data-tab="resumen">1. Resumen Periodo</button>
         <button class="tab-btn" data-tab="grupos">2. Grupos (N1–N4)</button>
         <button class="tab-btn" data-tab="alumnos">3. Auditoría Alumnos</button>
-        <button class="tab-btn" data-tab="timeline">4. Línea de Tiempo</button>
+        <button class="tab-btn" data-tab="cotejo">4. Cotejo Alumno vs. Grupo</button>
       </div>
     </div>
   </header>
@@ -367,54 +328,25 @@
     </div>
   </section>
 
-  <!-- VISTA 4: LÍNEA DE TIEMPO (INTAKE -> MES -> CICLO -> CURSO) -->
-  <section id="tab-timeline" class="hidden">
-    <div class="tl-box">
-      <div class="tl-header">
-        <div>
-          <h2>Línea de Tiempo: Intake → Mes de Inicio → Ciclo → Curso</h2>
-          <div class="sub" id="tl-resumen-conteos">Haz clic en un intake para abrir o colapsar sus meses, en un ciclo para ver sus cursos, o en "Ver alumnos →" para inspeccionarlos.</div>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button class="action-btn" id="btn-tl-expand">Abrir todos</button>
-          <button class="action-btn" id="btn-tl-collapse">Colapsar todos</button>
-        </div>
-      </div>
+  <!-- VISTA 4: COTEJO ALUMNO VS. GRUPO DE INICIO -->
+  <section id="tab-cotejo" class="hidden">
+    <div class="toolbar">
+      <select id="select-grupo-cotejo">
+        <option value="">Todos los Grupos de Inicio</option>
+      </select>
+      <input type="text" id="input-buscar-alumno-cotejo" list="lista-cod-alumnos" placeholder="Escribe o elige cod_alumno..." style="min-width:220px;" />
+      <datalist id="lista-cod-alumnos"></datalist>
+      <select id="select-alumno-cotejo" style="min-width:190px;">
+        <option value="">Selecciona un alumno...</option>
+      </select>
+    </div>
 
-      <div class="intake-pills" id="intake-pills"></div>
-      <div id="timeline-container"></div>
+    <div class="cotejo-grid" id="cotejo-detalle">
+      <div class="cotejo-card">
+        <div class="sub">Selecciona o busca un <strong>cod_alumno</strong> para ver el avance de su Grupo de Inicio y cotejar en qué periodos aperturados se matriculó y qué condición (`NE`, `RE`, `PA`) obtuvo.</div>
+      </div>
     </div>
   </section>
-
-  <!-- MODAL DE ALUMNOS -->
-  <div class="modal-backdrop" id="modal-alumnos">
-    <div class="modal">
-      <div class="modal-head">
-        <div>
-          <h2 id="modal-titulo">Alumnos</h2>
-          <div class="sub" id="modal-subtitulo"></div>
-        </div>
-        <button class="action-btn" id="btn-cerrar-modal">Cerrar ✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="table-wrap" style="max-height: 58vh;">
-          <table>
-            <thead>
-              <tr>
-                <th>Cod Alumno</th>
-                <th>Periodo</th>
-                <th>Condición</th>
-                <th>Tipo Ingresante</th>
-                <th>Grupo Inicio Orig.</th>
-                <th>Grupo Inicio Vig.</th>
-              </tr>
-            </thead>
-            <tbody id="modal-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <script>
     const DATA_BASE = ".";
@@ -423,10 +355,8 @@
     let resumenData = [];
     let gruposData = [];
     let alumnosData = [];
-    let cursosData = [];
     let paginaActual = 1;
-    let intakeFiltroActivo = "";
-    let intakesAbiertos = new Set();
+    let alumnoSeleccionado = "";
 
     function badgeCondicion(c) {
       if (c === "NE") return `<span class="badge b-ne">NE</span>`;
@@ -449,29 +379,6 @@
     function getCarreraSeleccionada() {
       return document.getElementById("filtro-carrera-global").value;
     }
-
-    function abrirModalAlumnos(titulo, subtitulo, filas) {
-      document.getElementById("modal-titulo").textContent = titulo;
-      document.getElementById("modal-subtitulo").textContent = `${subtitulo} · ${filas.length} registro(s)`;
-      document.getElementById("modal-tbody").innerHTML = filas.map(r => `
-        <tr>
-          <td><strong>${r.Base_Cod_Alumno ?? ""}</strong></td>
-          <td>${r.Mat_Periodo ?? ""}</td>
-          <td>${badgeCondicion(r.Calc_Condicion)}</td>
-          <td>${badgeIngresante(r.Tipo_Ingresante)}</td>
-          <td>${r.Grupo_Inicio_Original ?? "-"}</td>
-          <td>${r.Grupo_Inicio_Vigente ?? "-"}</td>
-        </tr>
-      `).join("");
-      document.getElementById("modal-alumnos").classList.add("open");
-    }
-
-    document.getElementById("btn-cerrar-modal").addEventListener("click", () => {
-      document.getElementById("modal-alumnos").classList.remove("open");
-    });
-    document.getElementById("modal-alumnos").addEventListener("click", e => {
-      if (e.target.id === "modal-alumnos") e.currentTarget.classList.remove("open");
-    });
 
     function renderKPIs() {
       const carreraSel = getCarreraSeleccionada();
@@ -607,227 +514,220 @@
       document.getElementById("btn-next").disabled = paginaActual >= totalPages;
     }
 
-    function construirArbolTimeline() {
+    function poblarControlesCotejo() {
       const carreraSel = getCarreraSeleccionada();
-      const almF = alumnosData.filter(r =>
-        (!carreraSel || r.Base_Carrera === carreraSel) &&
-        r.Estado_Validacion_Registro !== "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO"
-      );
-      const curF = cursosData.filter(c => !carreraSel || c.Base_Carrera === carreraSel);
+      const almF = alumnosData.filter(r => !carreraSel || r.Base_Carrera === carreraSel);
+      const grpF = gruposData.filter(r => !carreraSel || r.Base_Carrera === carreraSel);
 
-      // Mapa de cursos por (alumno|periodo)
-      const cursosPorAlumnoPeriodo = new Map();
-      curF.forEach(c => {
-        const key = `${c.Base_Cod_Alumno}|${c.Mat_Periodo}`;
-        if (!cursosPorAlumnoPeriodo.has(key)) cursosPorAlumnoPeriodo.set(key, []);
-        cursosPorAlumnoPeriodo.get(key).push(c);
-      });
+      const grupos = [...new Set([
+        ...grpF.map(g => g.Grupo_Inicio),
+        ...almF.map(a => a.Grupo_Inicio_Original)
+      ].filter(Boolean))].sort();
 
-      // Mapa de ruta N1..N4 por Grupo_Inicio
-      const rutaPorGrupo = new Map();
-      gruposData.forEach(g => rutaPorGrupo.set(g.Grupo_Inicio, g));
+      const selGrupo = document.getElementById("select-grupo-cotejo");
+      const grupoPrev = selGrupo.value;
+      selGrupo.innerHTML = `<option value="">Todos los Grupos de Inicio (${grupos.length})</option>` +
+        grupos.map(g => `<option value="${g}">${g}</option>`).join("");
+      if (grupos.includes(grupoPrev)) selGrupo.value = grupoPrev;
 
-      // Agrupa: Intake (Grupo_Inicio_Original) -> Mes -> Ciclo -> Cursos/Alumnos
-      const arbol = new Map();
-      const mesesGlobales = new Set();
-      const cursosGlobales = new Set();
+      const grupoFiltro = selGrupo.value;
+      const alumnosCod = [...new Set(
+        almF
+          .filter(a => !grupoFiltro || a.Grupo_Inicio_Original === grupoFiltro)
+          .map(a => a.Base_Cod_Alumno)
+          .filter(Boolean)
+      )].sort();
 
-      almF.forEach(r => {
-        const intake = r.Grupo_Inicio_Original || "SIN_INTAKE";
-        const mes = r.Mat_Mes_Inicio || "SIN_MES";
-        mesesGlobales.add(mes);
+      document.getElementById("lista-cod-alumnos").innerHTML =
+        alumnosCod.map(cod => `<option value="${cod}"></option>`).join("");
 
-        const gInfo = rutaPorGrupo.get(intake);
-        let cicloLabel = `Periodo ${r.Mat_Periodo}`;
-        if (gInfo) {
-          if (r.Mat_Periodo === gInfo.Periodo_N1) cicloLabel = `Ciclo 1 (${r.Mat_Periodo})`;
-          else if (r.Mat_Periodo === gInfo.Periodo_N2) cicloLabel = `Ciclo 2 (${r.Mat_Periodo})`;
-          else if (r.Mat_Periodo === gInfo.Periodo_N3) cicloLabel = `Ciclo 3 (${r.Mat_Periodo})`;
-          else if (r.Mat_Periodo === gInfo.Periodo_N4) cicloLabel = `Ciclo 4 (${r.Mat_Periodo})`;
-          else cicloLabel = `Ciclo / Periodo ${r.Mat_Periodo}`;
-        }
+      const selAl = document.getElementById("select-alumno-cotejo");
+      selAl.innerHTML = `<option value="">Selecciona alumno (${alumnosCod.length})...</option>` +
+        alumnosCod.map(cod => `<option value="${cod}">${cod}</option>`).join("");
 
-        if (!arbol.has(intake)) arbol.set(intake, new Map());
-        const mapMes = arbol.get(intake);
-        if (!mapMes.has(mes)) mapMes.set(mes, new Map());
-        const mapCiclo = mapMes.get(mes);
-        if (!mapCiclo.has(cicloLabel)) mapCiclo.set(cicloLabel, { alumnos: [], cursos: new Map() });
-
-        const nodoCiclo = mapCiclo.get(cicloLabel);
-        nodoCiclo.alumnos.push(r);
-
-        const listaCursos = cursosPorAlumnoPeriodo.get(`${r.Base_Cod_Alumno}|${r.Mat_Periodo}`) || [];
-        if (listaCursos.length > 0) {
-          listaCursos.forEach(c => {
-            const codC = c.Cod_Curso || "CURSO";
-            cursosGlobales.add(codC);
-            if (!nodoCiclo.cursos.has(codC)) {
-              nodoCiclo.cursos.set(codC, {
-                cod: codC,
-                nombre: c.Nombre_Curso || codC,
-                creditos: c.Creditos ?? 0,
-                alumnos: []
-              });
-            }
-            nodoCiclo.cursos.get(codC).alumnos.push(r);
-          });
-        } else {
-          const fallbackCod = `MAT-${r.Mat_Periodo}`;
-          if (!nodoCiclo.cursos.has(fallbackCod)) {
-            nodoCiclo.cursos.set(fallbackCod, {
-              cod: fallbackCod,
-              nombre: `MATRÍCULA ${r.Mat_Periodo} (${r.Mat_Estado || "REGISTRO"})`,
-              creditos: r.Cur_Creditos ?? 0,
-              alumnos: []
-            });
-          }
-          nodoCiclo.cursos.get(fallbackCod).alumnos.push(r);
-        }
-      });
-
-      document.getElementById("tl-resumen-conteos").textContent =
-        `${arbol.size} intakes · ${mesesGlobales.size} meses · ${cursosGlobales.size || "sin detalle"} cursos · Clic en un intake para expandir.`;
-
-      return arbol;
+      if (alumnoSeleccionado && alumnosCod.includes(alumnoSeleccionado)) {
+        selAl.value = alumnoSeleccionado;
+      } else if (alumnosCod.length > 0 && !alumnoSeleccionado) {
+        alumnoSeleccionado = alumnosCod[0];
+        selAl.value = alumnoSeleccionado;
+      }
     }
 
-    function renderTimeline() {
-      const arbol = construirArbolTimeline();
-      const intakes = [...arbol.keys()].sort();
+    function renderCotejo() {
+      poblarControlesCotejo();
+      const cont = document.getElementById("cotejo-detalle");
+      const cod = alumnoSeleccionado;
 
-      document.getElementById("intake-pills").innerHTML =
-        `<button class="intake-pill ${intakeFiltroActivo === "" ? "active" : ""}" data-intake="">Todos <span class="pill-cnt">${intakes.length}</span></button>` +
-        intakes.map(ik => {
-          const totalAl = new Set(
-            [...arbol.get(ik).values()].flatMap(m => [...m.values()].flatMap(c => c.alumnos.map(a => a.Base_Cod_Alumno)))
-          ).size;
-          return `<button class="intake-pill ${intakeFiltroActivo === ik ? "active" : ""}" data-intake="${ik}">${ik} <span class="pill-cnt">${totalAl} al.</span></button>`;
-        }).join("");
+      if (!cod) {
+        cont.innerHTML = `<div class="cotejo-card"><div class="sub">No hay alumno seleccionado.</div></div>`;
+        return;
+      }
 
-      document.querySelectorAll(".intake-pill").forEach(btn => {
-        btn.addEventListener("click", () => {
-          intakeFiltroActivo = btn.dataset.intake;
-          renderTimeline();
-        });
-      });
+      const carreraSel = getCarreraSeleccionada();
+      const filasAlumno = alumnosData
+        .filter(r => r.Base_Cod_Alumno === cod && (!carreraSel || r.Base_Carrera === carreraSel))
+        .sort((a, b) => String(a.Mat_Periodo).localeCompare(String(b.Mat_Periodo)));
 
-      const visibles = intakeFiltroActivo ? intakes.filter(i => i === intakeFiltroActivo) : intakes;
+      if (filasAlumno.length === 0) {
+        cont.innerHTML = `<div class="cotejo-card"><div class="sub">No se encontraron registros para el alumno <strong>${cod}</strong>.</div></div>`;
+        return;
+      }
 
-      document.getElementById("timeline-container").innerHTML = visibles.map(ik => {
-        const mapMes = arbol.get(ik);
-        const abierto = intakesAbiertos.has(ik);
-        const todosAlIk = [...mapMes.values()].flatMap(m => [...m.values()].flatMap(c => c.alumnos));
-        const unicosIk = new Set(todosAlIk.map(a => a.Base_Cod_Alumno)).size;
+      const grupoOrig = filasAlumno[0].Grupo_Inicio_Original || "SIN_GRUPO";
+      const infoGrupo = gruposData.find(
+        g => g.Grupo_Inicio === grupoOrig && (!carreraSel || g.Base_Carrera === carreraSel)
+      );
 
-        let detalleHtml = "";
-        if (abierto) {
-          detalleHtml = `<div class="tl-body">` + [...mapMes.entries()].sort().map(([mes, mapCiclo]) => {
-            const alMes = [...mapCiclo.values()].flatMap(c => c.alumnos);
-            const unicosMes = new Set(alMes.map(a => a.Base_Cod_Alumno)).size;
+      // Todos los periodos donde el Grupo_Inicio tuvo matrícula válida de algún alumno de ese grupo
+      const periodosAperturadosGrupo = [...new Set(
+        alumnosData
+          .filter(r =>
+            r.Grupo_Inicio_Original === grupoOrig &&
+            (!carreraSel || r.Base_Carrera === carreraSel) &&
+            r.Estado_Validacion_Registro !== "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO"
+          )
+          .map(r => r.Mat_Periodo)
+      )].sort();
 
-            const ciclosHtml = [...mapCiclo.entries()].sort().map(([ciclo, nodo]) => {
-              const unicosCiclo = new Set(nodo.alumnos.map(a => a.Base_Cod_Alumno)).size;
-              const tarjetasCursos = [...nodo.cursos.values()].map(cu => {
-                const unicosCurso = new Set(cu.alumnos.map(a => a.Base_Cod_Alumno)).size;
-                return `
-                  <div class="curso-card">
-                    <div>
-                      <div class="curso-top"><span>${cu.cod}</span><span>${cu.creditos} créd.</span></div>
-                      <div class="curso-name">${cu.nombre}</div>
-                    </div>
-                    <div class="curso-foot">
-                      <span><strong>${unicosCurso}</strong> alumno(s)</span>
-                      <button class="btn-primary btn-ver-curso" data-ik="${ik}" data-mes="${mes}" data-ciclo="${ciclo}" data-curso="${cu.cod}">Ver alumnos →</button>
-                    </div>
-                  </div>
-                `;
-              }).join("");
+      // Todos los periodos de la carrera donde el alumno tuvo algún registro
+      const periodosAlumnoTodos = [...new Set([
+        ...periodosAperturadosGrupo,
+        ...filasAlumno.map(r => r.Mat_Periodo)
+      ])].sort();
 
-              return `
-                <div class="tl-ciclo-block">
-                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                    <strong>▾ ${ciclo}</strong>
-                    <span class="sub">${nodo.cursos.size} bloque(s) · ${unicosCiclo} alumno(s)</span>
-                  </div>
-                  <div class="cursos-grid">${tarjetasCursos}</div>
-                </div>
-              `;
-            }).join("");
+      const mapAlumnoPorPeriodo = new Map();
+      filasAlumno.forEach(r => mapAlumnoPorPeriodo.set(r.Mat_Periodo, r));
 
-            return `
-              <div class="tl-mes-block">
-                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                  <strong>Mes de inicio: ${mes}</strong>
-                  <span class="sub">${mapCiclo.size} ciclo(s) · ${unicosMes} alumno(s) único(s)</span>
-                </div>
-                ${ciclosHtml}
-              </div>
-            `;
-          }).join("") + `</div>`;
-        }
+      const mapaNiveles = new Map();
+      if (infoGrupo) {
+        if (infoGrupo.Periodo_N1) mapaNiveles.set(infoGrupo.Periodo_N1, `N1 (${infoGrupo.Alumnos_N1 ?? "-"})`);
+        if (infoGrupo.Periodo_N2) mapaNiveles.set(infoGrupo.Periodo_N2, `N2 (${infoGrupo.Alumnos_N2 ?? "-"})`);
+        if (infoGrupo.Periodo_N3) mapaNiveles.set(infoGrupo.Periodo_N3, `N3 (${infoGrupo.Alumnos_N3 ?? "-"})`);
+        if (infoGrupo.Periodo_N4) mapaNiveles.set(infoGrupo.Periodo_N4, `N4 (${infoGrupo.Alumnos_N4 ?? "-"})`);
+      }
+
+      const chipsNiveles = infoGrupo ? [
+        { tag: "Nivel 1 (Inicio)", per: infoGrupo.Periodo_N1, cnt: infoGrupo.Alumnos_N1, base: infoGrupo.Alumnos_N1 },
+        { tag: "Nivel 2", per: infoGrupo.Periodo_N2, cnt: infoGrupo.Alumnos_N2, base: infoGrupo.Alumnos_N1 },
+        { tag: "Nivel 3", per: infoGrupo.Periodo_N3, cnt: infoGrupo.Alumnos_N3, base: infoGrupo.Alumnos_N1 },
+        { tag: "Nivel 4", per: infoGrupo.Periodo_N4, cnt: infoGrupo.Alumnos_N4, base: infoGrupo.Alumnos_N1 },
+      ].map(n => `
+        <div class="nivel-chip ${n.per ? "activo" : ""}">
+          <div class="n-tag">${n.tag}</div>
+          <div class="n-per">${n.per || "Sin apertura"}</div>
+          <div class="n-cnt">${n.cnt != null ? `${n.cnt} alumnos ${fmtPct(n.cnt, n.base)}` : "—"}</div>
+        </div>
+      `).join("") : `<div class="sub">Sin ficha de niveles en grupos_niveles.json</div>`;
+
+      const nodosTimeline = periodosAlumnoTodos.map(per => {
+        const reg = mapAlumnoPorPeriodo.get(per);
+        const esAperturaGrupo = periodosAperturadosGrupo.includes(per);
+        const etiquetaNivel = mapaNiveles.get(per);
+        const estaMatriculado = reg && reg.Estado_Validacion_Registro !== "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO";
 
         return `
-          <div class="tl-intake-card">
-            <div class="tl-row-head" data-toggle-intake="${ik}">
-              <div>
-                <strong>${abierto ? "▾" : "▸"} ${ik}</strong>
-                <span class="sub" style="margin-left:10px;">${mapMes.size} mes(es) · ${unicosIk} alumno(s) único(s)</span>
-              </div>
-              <button class="btn-primary btn-ver-intake" data-ik="${ik}">Ver ${unicosIk} alumno(s) →</button>
+          <div class="step-node ${estaMatriculado ? "matriculado" : "ausente"}">
+            <div class="step-top">
+              <span>${per}</span>
+              <span>${estaMatriculado ? "✓ Matriculado" : "— Sin mat."}</span>
             </div>
-            ${detalleHtml}
+            <div class="step-sub">
+              ${etiquetaNivel ? `<strong>${etiquetaNivel}</strong>` : (esAperturaGrupo ? "Grupo activo en periodo" : "Fuera de ruta del grupo")}
+            </div>
+            <div class="step-meta">
+              ${estaMatriculado ? `
+                ${badgeCondicion(reg.Calc_Condicion)}
+                <span>Seq #${reg.Seq_Num_Valida ?? "-"}</span>
+                <span>· ${reg.Cur_Cantidad ?? 0} cur. / ${reg.Cur_Creditos ?? 0} cr.</span>
+              ` : `
+                <span class="sub">${reg ? reg.Estado_Validacion_Registro : "No registró matrícula"}</span>
+              `}
+            </div>
           </div>
         `;
       }).join("");
 
-      document.querySelectorAll("[data-toggle-intake]").forEach(el => {
-        el.addEventListener("click", e => {
-          if (e.target.closest(".btn-ver-intake")) return;
-          const ik = el.dataset.toggleIntake;
-          if (intakesAbiertos.has(ik)) intakesAbiertos.delete(ik);
-          else intakesAbiertos.add(ik);
-          renderTimeline();
-        });
-      });
+      const filasTabla = filasAlumno.map(r => {
+        const esNivelGrupo = mapaNiveles.has(r.Mat_Periodo);
+        const coherencia =
+          r.Calc_Condicion === "NE" ? "Inicio de secuencia" :
+          r.Calc_Condicion === "RE" ? (esNivelGrupo || r.Seq_Num_Valida > 1 ? "Coherente (RE)" : "Revisar") :
+          r.Calc_Condicion === "PA" ? "Reincorporación / salto de ciclo" :
+          "Excluido";
 
-      document.querySelectorAll(".btn-ver-intake").forEach(btn => {
-        btn.addEventListener("click", e => {
-          e.stopPropagation();
-          const ik = btn.dataset.ik;
-          const filas = [...arbol.get(ik).values()].flatMap(m => [...m.values()].flatMap(c => c.alumnos));
-          abrirModalAlumnos(`Intake: ${ik}`, "Todos los registros válidos del grupo de inicio", filas);
-        });
-      });
+        return `
+          <tr>
+            <td><strong>${r.Mat_Periodo}</strong></td>
+            <td>${mapaNiveles.get(r.Mat_Periodo) || "—"}</td>
+            <td>${r.Mat_Estado ?? ""}</td>
+            <td>${r.Estado_Validacion_Registro ?? ""}</td>
+            <td class="num">${r.Cur_Cantidad ?? 0}</td>
+            <td class="num">${r.Cur_Creditos ?? 0}</td>
+            <td class="num">${r.Seq_Num_Valida ?? "-"}</td>
+            <td>${r.Seq_Periodo_Prev_Valido ?? "-"}</td>
+            <td>${badgeCondicion(r.Calc_Condicion)}</td>
+            <td>${badgeIngresante(r.Tipo_Ingresante)}</td>
+            <td>${r.Grupo_Inicio_Vigente ?? "-"}</td>
+            <td><span class="badge ${r.Calc_Condicion === "PA" ? "b-warn" : "b-ok"}">${coherencia}</span></td>
+          </tr>
+        `;
+      }).join("");
 
-      document.querySelectorAll(".btn-ver-curso").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const { ik, mes, ciclo, curso } = btn.dataset;
-          const nodo = arbol.get(ik).get(mes).get(ciclo);
-          const cu = nodo.cursos.get(curso);
-          abrirModalAlumnos(`${cu.cod} — ${cu.nombre}`, `${ik} · Mes ${mes} · ${ciclo}`, cu.alumnos);
-        });
-      });
+      cont.innerHTML = `
+        <div class="cotejo-card">
+          <div class="ficha-alumno">
+            <div>
+              <h2>Alumno: ${cod} <span class="sub" style="font-weight:400;">(Año cód.: ${filasAlumno[0].Anio_Cod_Alumno ?? "-"})</span></h2>
+              <div class="sub">Grupo de Inicio Original: <strong>${grupoOrig}</strong> · Periodos con actividad del grupo: <strong>${periodosAperturadosGrupo.length}</strong></div>
+            </div>
+            <div>
+              ${badgeIngresante(filasAlumno[0].Tipo_Ingresante)}
+            </div>
+          </div>
+
+          <h3>Avance del Grupo de Inicio (N1 → N4)</h3>
+          <div class="chips-row">${chipsNiveles}</div>
+
+          <h3 style="margin-top:16px;">Línea de tiempo del alumno sobre periodos del grupo / trayectoria</h3>
+          <div class="timeline-strip">${nodosTimeline}</div>
+        </div>
+
+        <div class="cotejo-card">
+          <h3>Detalle paso a paso del alumno para cotejar condición</h3>
+          <div class="table-wrap" style="margin-top:10px;max-height:42vh;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Periodo</th>
+                  <th>Nivel Grupo</th>
+                  <th>Estado Mat.</th>
+                  <th>Validación</th>
+                  <th class="num">Cursos</th>
+                  <th class="num">Créditos</th>
+                  <th class="num">Seq</th>
+                  <th>Prev.</th>
+                  <th>Condición</th>
+                  <th>Tipo Ingresante</th>
+                  <th>Grupo Vigente</th>
+                  <th>Cotejo</th>
+                </tr>
+              </thead>
+              <tbody>${filasTabla}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
     }
-
-    document.getElementById("btn-tl-expand").addEventListener("click", () => {
-      const arbol = construirArbolTimeline();
-      arbol.forEach((_, k) => intakesAbiertos.add(k));
-      renderTimeline();
-    });
-    document.getElementById("btn-tl-collapse").addEventListener("click", () => {
-      intakesAbiertos.clear();
-      renderTimeline();
-    });
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         const target = btn.dataset.tab;
-        ["resumen", "grupos", "alumnos", "timeline"].forEach(t => {
+        ["resumen", "grupos", "alumnos", "cotejo"].forEach(t => {
           document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== target);
         });
-        if (target === "timeline") renderTimeline();
+        if (target === "cotejo") renderCotejo();
       });
     });
 
@@ -836,7 +736,7 @@
       renderResumen();
       renderGrupos();
       renderAlumnos(true);
-      if (!document.getElementById("tab-timeline").classList.contains("hidden")) renderTimeline();
+      if (!document.getElementById("tab-cotejo").classList.contains("hidden")) renderCotejo();
     });
 
     ["filtro-periodo-res", "filtro-anio-res"].forEach(id =>
@@ -854,21 +754,45 @@
       paginaActual++; renderAlumnos(false);
     });
 
+    document.getElementById("select-grupo-cotejo").addEventListener("change", () => {
+      alumnoSeleccionado = "";
+      renderCotejo();
+    });
+    document.getElementById("select-alumno-cotejo").addEventListener("change", e => {
+      alumnoSeleccionado = e.target.value;
+      document.getElementById("input-buscar-alumno-cotejo").value = alumnoSeleccionado;
+      renderCotejo();
+    });
+    document.getElementById("input-buscar-alumno-cotejo").addEventListener("input", e => {
+      const val = e.target.value.trim();
+      const existe = alumnosData.some(a => a.Base_Cod_Alumno === val);
+      if (existe) {
+        alumnoSeleccionado = val;
+        renderCotejo();
+      }
+    });
+
     async function init() {
       const estadoEl = document.getElementById("estado-carga");
       const v = Date.now();
-
-      const [resJson, grpJson, almJson, curJson] = await Promise.all([
-        fetch(`${DATA_BASE}/resumen_periodo.json?v=${v}`).then(r => r.ok ? r.json() : []),
-        fetch(`${DATA_BASE}/grupos_niveles.json?v=${v}`).then(r => r.ok ? r.json() : []),
-        fetch(`${DATA_BASE}/trayectoria_alumnos.json?v=${v}`).then(r => r.ok ? r.json() : []),
-        fetch(`${DATA_BASE}/cursos_trayectoria.json?v=${v}`).then(r => r.ok ? r.json() : []),
+      const [resJson, grpJson, almJson] = await Promise.all([
+        fetch(`${DATA_BASE}/resumen_periodo.json?v=${v}`).then(r => {
+          if (!r.ok) throw new Error(`resumen_periodo.json (${r.status})`);
+          return r.json();
+        }),
+        fetch(`${DATA_BASE}/grupos_niveles.json?v=${v}`).then(r => {
+          if (!r.ok) throw new Error(`grupos_niveles.json (${r.status})`);
+          return r.json();
+        }),
+        fetch(`${DATA_BASE}/trayectoria_alumnos.json?v=${v}`).then(r => {
+          if (!r.ok) throw new Error(`trayectoria_alumnos.json (${r.status})`);
+          return r.json();
+        }),
       ]);
 
       resumenData = resJson;
       gruposData = grpJson;
       alumnosData = almJson;
-      cursosData = curJson;
 
       const carreras = [...new Set(resumenData.map(r => r.Base_Carrera).filter(Boolean))].sort();
       const selCarrera = document.getElementById("filtro-carrera-global");
@@ -898,6 +822,7 @@
       renderResumen();
       renderGrupos();
       renderAlumnos(true);
+      poblarControlesCotejo();
     }
 
     init().catch(err => {
