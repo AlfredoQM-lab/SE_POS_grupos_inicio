@@ -146,26 +146,52 @@
       margin-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
-    .chips-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    /* BLOQUES DE COHORTES LADO A LADO */
+    .cohortes-comparativa {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    .cohorte-box {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .cohorte-box.nueva {
+      border-color: rgba(192, 132, 252, 0.55);
+      background: rgba(192, 132, 252, 0.04);
+    }
+    .chips-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(110px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 600px) {
+      .cohortes-comparativa { grid-template-columns: 1fr; }
+      .chips-row { grid-template-columns: repeat(2, minmax(110px, 1fr)); }
+    }
     .nivel-chip {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 8px 12px;
-      min-width: 155px;
+      padding: 8px 10px;
     }
     .nivel-chip.activo { border-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
-    .nivel-chip.entrada-alumno { border-color: var(--join); background: rgba(192, 132, 252, 0.12); }
-    .nivel-chip.seguido-alumno { border-color: var(--re); background: rgba(34, 197, 94, 0.10); }
-    .nivel-chip .n-tag { font-size: 0.72rem; font-weight: 700; color: var(--accent); text-transform: uppercase; }
-    .nivel-chip .n-per { font-size: 0.95rem; font-weight: 700; margin-top: 2px; }
-    .nivel-chip .n-cnt { font-size: 0.75rem; color: var(--muted); }
+    .nivel-chip.entrada-alumno { border-color: var(--join); background: rgba(192, 132, 252, 0.14); }
+    .nivel-chip.seguido-alumno { border-color: var(--re); background: rgba(34, 197, 94, 0.12); }
+    .nivel-chip .n-tag { font-size: 0.69rem; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+    .nivel-chip .n-per { font-size: 0.92rem; font-weight: 700; margin-top: 2px; }
+    .nivel-chip .n-cnt { font-size: 0.72rem; color: var(--muted); }
     .tag-estado-chip {
       display: inline-block;
       margin-top: 5px;
-      font-size: 0.69rem;
+      font-size: 0.67rem;
       font-weight: 700;
-      padding: 1px 7px;
+      padding: 1px 6px;
       border-radius: 999px;
     }
 
@@ -412,7 +438,7 @@
 
     <div class="cotejo-grid" id="cotejo-detalle">
       <div class="cotejo-card">
-        <div class="sub">Selecciona o busca un <strong>cod_alumno</strong> para ver el avance de su Grupo de Inicio, su grupo vigente tras reincorporaciones y a qué cohorte se acopló en cada periodo.</div>
+        <div class="sub">Selecciona o busca un <strong>cod_alumno</strong> para comparar su Grupo de Inicio Original frente a la cohorte a la que se acopló y verificar si continuó su secuencia.</div>
       </div>
     </div>
   </section>
@@ -512,7 +538,8 @@
       return { cursos: lista, cicloModal };
     }
 
-    function detectarCohortesDestino(periodo, cicloModal, grupoVig, carreraSel) {
+    // Busca qué cohortes de grupos_niveles.json estaban dictando ese nivel (N1..N4) en `periodo`
+    function detectarCohortesDestino(periodo, cicloModal, grupoOrig, carreraSel) {
       const grpF = gruposData.filter(g => !carreraSel || g.Base_Carrera === carreraSel);
       if (!cicloModal || cicloModal < 1 || cicloModal > 4) return [];
 
@@ -524,15 +551,15 @@
         .map(g => ({
           grupo: g.Grupo_Inicio,
           alumnos: g[campoAlumnos] ?? 0,
-          esVigente: g.Grupo_Inicio === grupoVig
+          esOriginal: g.Grupo_Inicio === grupoOrig
         }))
-        .sort((a, b) => (b.esVigente - a.esVigente) || (b.alumnos - a.alumnos));
+        .sort((a, b) => (a.esOriginal - b.esOriginal) || (b.alumnos - a.alumnos));
     }
 
     function abrirModalCursosPeriodo(codAlumno, periodo, reg, infoCursos, cohorteTexto) {
       document.getElementById("mc-titulo").textContent = `Alumno ${codAlumno} · Periodo ${periodo}`;
       document.getElementById("mc-subtitulo").textContent =
-        `Condición: ${reg.Calc_Condicion} · Seq #${reg.Seq_Num_Valida ?? "-"} · Grupo Vig.: ${reg.Grupo_Inicio_Vigente || "-"} · ${cohorteTexto || ""}`;
+        `Condición: ${reg.Calc_Condicion} · Seq #${reg.Seq_Num_Valida ?? "-"} · ${cohorteTexto || ""}`;
 
       const filas = infoCursos.cursos.length > 0
         ? infoCursos.cursos.map(c => `
@@ -729,66 +756,65 @@
       }
     }
 
-    function construirBloqueNuevaCohorte(cod, filasAlumno, mapaNivelesOrig, grupoOrig, carreraSel) {
+    // Construye la caja de la Nueva Cohorte Acoplada (N1 -> N4) buscando en grupos_niveles.json
+    function construirCajaNuevaCohorte(cod, filasAlumno, mapaNivelesOrig, grupoOrig, carreraSel) {
       const grpF = gruposData.filter(g => !carreraSel || g.Base_Carrera === carreraSel);
       const mapGrp = new Map(grpF.map(g => [g.Grupo_Inicio, g]));
 
-      let nuevaCohorteNombre = null;
-      const pasosEnNuevaCohorte = new Map();
+      let cohorteAcoplada = null;
+      const pasosAcoplados = new Map(); // periodo -> { nivelNum, cond }
 
       filasAlumno.forEach(r => {
         const estaMat = r.Estado_Validacion_Registro !== "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO";
         if (!estaMat) return;
 
-        const grupoVig = r.Grupo_Inicio_Vigente || grupoOrig;
         const nivelOrigObj = mapaNivelesOrig.get(r.Mat_Periodo);
         const infoCursos = obtenerInfoCursosPeriodo(cod, r.Mat_Periodo, carreraSel);
         const cicloLlevado = infoCursos.cicloModal;
-        const cohortesDest = detectarCohortesDestino(r.Mat_Periodo, cicloLlevado, grupoVig, carreraSel);
 
-        if (grupoVig && grupoVig !== grupoOrig) {
-          nuevaCohorteNombre = grupoVig;
-          const gNueva = mapGrp.get(nuevaCohorteNombre);
-          let nivDetectado = cicloLlevado;
-          if (!nivDetectado && gNueva) {
-            if (gNueva.Periodo_N1 === r.Mat_Periodo) nivDetectado = 1;
-            else if (gNueva.Periodo_N2 === r.Mat_Periodo) nivDetectado = 2;
-            else if (gNueva.Periodo_N3 === r.Mat_Periodo) nivDetectado = 3;
-            else if (gNueva.Periodo_N4 === r.Mat_Periodo) nivDetectado = 4;
+        // 1. Buscar qué cohorte de grupos_niveles.json dictaba ese ciclo en este periodo
+        const cohortesDest = detectarCohortesDestino(r.Mat_Periodo, cicloLlevado, grupoOrig, carreraSel);
+        const otraCohorte = cohortesDest.find(c => !c.esOriginal);
+
+        const salioDeRutaOriginal =
+          (r.Grupo_Inicio_Vigente && r.Grupo_Inicio_Vigente !== grupoOrig) ||
+          !(nivelOrigObj && cicloLlevado && nivelOrigObj.num === cicloLlevado);
+
+        if (salioDeRutaOriginal && otraCohorte) {
+          cohorteAcoplada = otraCohorte.grupo;
+          pasosAcoplados.set(r.Mat_Periodo, { nivelNum: cicloLlevado, cond: r.Calc_Condicion });
+        } else if (cohorteAcoplada) {
+          const gNueva = mapGrp.get(cohorteAcoplada);
+          let niv = cicloLlevado;
+          if (!niv && gNueva) {
+            if (gNueva.Periodo_N1 === r.Mat_Periodo) niv = 1;
+            else if (gNueva.Periodo_N2 === r.Mat_Periodo) niv = 2;
+            else if (gNueva.Periodo_N3 === r.Mat_Periodo) niv = 3;
+            else if (gNueva.Periodo_N4 === r.Mat_Periodo) niv = 4;
           }
-          if (nivDetectado) {
-            pasosEnNuevaCohorte.set(r.Mat_Periodo, { nivelNum: nivDetectado, cond: r.Calc_Condicion });
-          }
-        } else {
-          const coincideOrig = nivelOrigObj && cicloLlevado && nivelOrigObj.num === cicloLlevado;
-          if (!coincideOrig && cohortesDest.length > 0 && !cohortesDest[0].esVigente) {
-            nuevaCohorteNombre = cohortesDest[0].grupo;
-            pasosEnNuevaCohorte.set(r.Mat_Periodo, { nivelNum: cicloLlevado, cond: r.Calc_Condicion });
+          if (niv) {
+            pasosAcoplados.set(r.Mat_Periodo, { nivelNum: niv, cond: r.Calc_Condicion });
           }
         }
       });
 
-      if (!nuevaCohorteNombre) return "";
-      const infoNueva = mapGrp.get(nuevaCohorteNombre);
-      if (!infoNueva) {
-        return `
-          <h3 style="margin-top:16px;color:var(--join);">Grupo Vigente Activo: ${nuevaCohorteNombre}</h3>
-          <div class="sub" style="margin-top:4px;">Sin ficha agregada N1–N4 en grupos_niveles.json para esta etiqueta de reincorporación.</div>
-        `;
-      }
+      if (!cohorteAcoplada) return "";
+
+      const infoNueva = mapGrp.get(cohorteAcoplada);
+      if (!infoNueva) return "";
 
       const niveles = [
-        { num: 1, tag: "Nivel 1", per: infoNueva.Periodo_N1, cnt: infoNueva.Alumnos_N1 },
+        { num: 1, tag: "Nivel 1 (Inicio)", per: infoNueva.Periodo_N1, cnt: infoNueva.Alumnos_N1 },
         { num: 2, tag: "Nivel 2", per: infoNueva.Periodo_N2, cnt: infoNueva.Alumnos_N2 },
         { num: 3, tag: "Nivel 3", per: infoNueva.Periodo_N3, cnt: infoNueva.Alumnos_N3 },
         { num: 4, tag: "Nivel 4", per: infoNueva.Periodo_N4, cnt: infoNueva.Alumnos_N4 },
       ];
 
-      const entradas = [...pasosEnNuevaCohorte.values()];
+      const entradas = [...pasosAcoplados.values()];
       const nivelEntrada = entradas.length > 0 ? entradas[0].nivelNum : null;
 
       const chipsHtml = niveles.map(n => {
-        const pasoAl = n.per ? pasosEnNuevaCohorte.get(n.per) : null;
+        const pasoAl = n.per ? pasosAcoplados.get(n.per) : null;
         const esEntrada = nivelEntrada === n.num && Boolean(pasoAl);
         const esSeguimiento = Boolean(pasoAl) && !esEntrada;
 
@@ -813,8 +839,10 @@
       }).join("");
 
       return `
-        <h3 style="margin-top:16px;color:var(--join);">Nueva Cohorte / Grupo Vigente: ${nuevaCohorteNombre} (Avance N1 → N4)</h3>
-        <div class="chips-row">${chipsHtml}</div>
+        <div class="cohorte-box nueva">
+          <h3 style="color:var(--join);">Nueva Cohorte Acoplada: ${cohorteAcoplada} (N1 → N4)</h3>
+          <div class="chips-row">${chipsHtml}</div>
+        </div>
       `;
     }
 
@@ -872,17 +900,28 @@
       }
 
       const chipsNiveles = infoGrupo ? [
-        { tag: "Nivel 1 (Inicio)", per: infoGrupo.Periodo_N1, cnt: infoGrupo.Alumnos_N1, base: infoGrupo.Alumnos_N1 },
-        { tag: "Nivel 2", per: infoGrupo.Periodo_N2, cnt: infoGrupo.Alumnos_N2, base: infoGrupo.Alumnos_N1 },
-        { tag: "Nivel 3", per: infoGrupo.Periodo_N3, cnt: infoGrupo.Alumnos_N3, base: infoGrupo.Alumnos_N1 },
-        { tag: "Nivel 4", per: infoGrupo.Periodo_N4, cnt: infoGrupo.Alumnos_N4, base: infoGrupo.Alumnos_N1 },
-      ].map(n => `
-        <div class="nivel-chip ${n.per ? "activo" : ""}">
-          <div class="n-tag">${n.tag}</div>
-          <div class="n-per">${n.per || "Sin apertura"}</div>
-          <div class="n-cnt">${n.cnt != null ? `${n.cnt} alumnos ${fmtPct(n.cnt, n.base)}` : "—"}</div>
-        </div>
-      `).join("") : `<div class="sub">Sin ficha de niveles en grupos_niveles.json</div>`;
+        { num: 1, tag: "Nivel 1 (Inicio)", per: infoGrupo.Periodo_N1, cnt: infoGrupo.Alumnos_N1, base: infoGrupo.Alumnos_N1 },
+        { num: 2, tag: "Nivel 2", per: infoGrupo.Periodo_N2, cnt: infoGrupo.Alumnos_N2, base: infoGrupo.Alumnos_N1 },
+        { num: 3, tag: "Nivel 3", per: infoGrupo.Periodo_N3, cnt: infoGrupo.Alumnos_N3, base: infoGrupo.Alumnos_N1 },
+        { num: 4, tag: "Nivel 4", per: infoGrupo.Periodo_N4, cnt: infoGrupo.Alumnos_N4, base: infoGrupo.Alumnos_N1 },
+      ].map(n => {
+        const regPer = n.per ? mapAlumnoPorPeriodo.get(n.per) : null;
+        const infoCur = (regPer && regPer.Estado_Validacion_Registro !== "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO")
+          ? obtenerInfoCursosPeriodo(cod, n.per, carreraSel)
+          : { cicloModal: null };
+        const siguioOrig = infoCur.cicloModal === n.num;
+
+        return `
+          <div class="nivel-chip ${siguioOrig ? "seguido-alumno" : (n.per ? "activo" : "")}">
+            <div class="n-tag">${n.tag}</div>
+            <div class="n-per">${n.per || "Sin apertura"}</div>
+            <div class="n-cnt">${n.cnt != null ? `${n.cnt} alumnos ${fmtPct(n.cnt, n.base)}` : "—"}</div>
+            ${siguioOrig ? `<span class="tag-estado-chip b-ok">Cursó (${regPer.Calc_Condicion})</span>` : ""}
+          </div>
+        `;
+      }).join("") : `<div class="sub">Sin ficha de niveles en grupos_niveles.json</div>`;
+
+      const cajaNuevaCohorteHtml = construirCajaNuevaCohorte(cod, filasAlumno, mapaNiveles, grupoOrig, carreraSel);
 
       const nodosTimeline = periodosAlumnoTodos.map(per => {
         const reg = mapAlumnoPorPeriodo.get(per);
@@ -890,34 +929,25 @@
         const nivelGrpObj = mapaNiveles.get(per);
         const estaMatriculado = reg && reg.Estado_Validacion_Registro !== "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO";
 
-        const grupoVigPeriodo = reg?.Grupo_Inicio_Vigente || grupoOrig;
         const infoCursos = estaMatriculado ? obtenerInfoCursosPeriodo(cod, per, carreraSel) : { cursos: [], cicloModal: null };
         const cicloLlevado = infoCursos.cicloModal;
-        const cohortesDest = estaMatriculado ? detectarCohortesDestino(per, cicloLlevado, grupoVigPeriodo, carreraSel) : [];
+        const cohortesDest = estaMatriculado ? detectarCohortesDestino(per, cicloLlevado, grupoOrig, carreraSel) : [];
 
         let htmlCohorte = "";
         let esAcopladoOtraCohorte = false;
 
         if (estaMatriculado) {
-          const cambioReferencia = grupoVigPeriodo !== grupoOrig;
-          if (cambioReferencia) {
-            esAcopladoOtraCohorte = true;
-            htmlCohorte = `
-              <div class="step-cohorte">
-                <span class="badge b-join">
-                  Ref. vigente: ${grupoVigPeriodo}${cicloLlevado ? ` · C${cicloLlevado}` : ""}
-                </span>
-              </div>`;
-          } else if (nivelGrpObj && cicloLlevado && nivelGrpObj.num === cicloLlevado) {
+          const coincideConOriginal = nivelGrpObj && cicloLlevado && nivelGrpObj.num === cicloLlevado;
+          if (coincideConOriginal) {
             htmlCohorte = `<div class="step-cohorte"><span class="badge b-ok">En cohorte orig. · N${nivelGrpObj.num}</span></div>`;
           } else if (cohortesDest.length > 0) {
             const principal = cohortesDest[0];
-            esAcopladoOtraCohorte = !principal.esVigente;
+            esAcopladoOtraCohorte = !principal.esOriginal;
             const otras = cohortesDest.length > 1 ? ` (+${cohortesDest.length - 1})` : "";
             htmlCohorte = `
               <div class="step-cohorte">
-                <span class="badge ${principal.esVigente ? "b-ok" : "b-join"}">
-                  ${principal.esVigente ? "Cohorte vig." : "Se unió a:"} ${principal.grupo}${otras} · N${cicloLlevado}
+                <span class="badge ${principal.esOriginal ? "b-ok" : "b-join"}">
+                  ${principal.esOriginal ? "Cohorte orig." : "Se unió a:"} ${principal.grupo}${otras} · N${cicloLlevado}
                 </span>
               </div>`;
           } else if (cicloLlevado) {
@@ -963,19 +993,16 @@
       const filasTabla = filasAlumno.map(r => {
         const nivelGrpObj = mapaNiveles.get(r.Mat_Periodo);
         const estaMatriculado = r.Estado_Validacion_Registro !== "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO";
-        const grupoVigPeriodo = r.Grupo_Inicio_Vigente || grupoOrig;
         const infoCursos = estaMatriculado ? obtenerInfoCursosPeriodo(cod, r.Mat_Periodo, carreraSel) : { cursos: [], cicloModal: null };
         const cicloLlevado = infoCursos.cicloModal;
-        const cohortesDest = estaMatriculado ? detectarCohortesDestino(r.Mat_Periodo, cicloLlevado, grupoVigPeriodo, carreraSel) : [];
+        const cohortesDest = estaMatriculado ? detectarCohortesDestino(r.Mat_Periodo, cicloLlevado, grupoOrig, carreraSel) : [];
 
         const cohorteTexto = !estaMatriculado ? "—" :
-          (grupoVigPeriodo !== grupoOrig)
-            ? `${grupoVigPeriodo}${cicloLlevado ? ` (C${cicloLlevado})` : ""}`
-            : (nivelGrpObj && cicloLlevado && nivelGrpObj.num === cicloLlevado)
-              ? `${grupoOrig} (N${nivelGrpObj.num})`
-              : cohortesDest.length > 0
-                ? `${cohortesDest.map(c => c.grupo).join(" / ")} (N${cicloLlevado})`
-                : (cicloLlevado ? `Ciclo ${cicloLlevado}` : "Sin ciclo en curso");
+          (nivelGrpObj && cicloLlevado && nivelGrpObj.num === cicloLlevado)
+            ? `${grupoOrig} (N${nivelGrpObj.num})`
+            : cohortesDest.length > 0
+              ? `${cohortesDest.map(c => c.grupo).join(" / ")} (N${cicloLlevado})`
+              : (cicloLlevado ? `Ciclo ${cicloLlevado}` : "Sin ciclo en curso");
 
         return `
           <tr>
@@ -1003,17 +1030,20 @@
             <div>${badgeIngresante(filasAlumno[0].Tipo_Ingresante)}</div>
           </div>
 
-          <h3>Avance del Grupo de Inicio Original (N1 → N4)</h3>
-          <div class="chips-row">${chipsNiveles}</div>
-
-          ${construirBloqueNuevaCohorte(cod, filasAlumno, mapaNiveles, grupoOrig, carreraSel)}
+          <div class="cohortes-comparativa">
+            <div class="cohorte-box">
+              <h3>Avance del Grupo de Inicio Original: ${grupoOrig} (N1 → N4)</h3>
+              <div class="chips-row">${chipsNiveles}</div>
+            </div>
+            ${cajaNuevaCohorteHtml}
+          </div>
 
           <h3 style="margin-top:16px;">Línea de tiempo del alumno y grupo vigente en cada periodo</h3>
           <div class="timeline-strip">${nodosTimeline}</div>
         </div>
 
         <div class="cotejo-card">
-          <h3>Detalle paso a paso (Nivel grupo original vs. Ciclo curso y Grupo vigente)</h3>
+          <h3>Detalle paso a paso (Nivel grupo original vs. Ciclo curso y Cohorte acoplada)</h3>
           <div class="table-wrap" style="margin-top:10px;max-height:42vh;">
             <table>
               <thead>
@@ -1021,7 +1051,7 @@
                   <th>Periodo</th>
                   <th>Nivel Grupo Orig.</th>
                   <th>Ciclo Curso</th>
-                  <th>Referencia / Cohorte</th>
+                  <th>Cohorte en la que cursó</th>
                   <th>Estado Mat.</th>
                   <th class="num">Cursos</th>
                   <th class="num">Seq</th>
@@ -1040,10 +1070,9 @@
         el.addEventListener("click", () => {
           const per = el.dataset.perModal;
           const reg = mapAlumnoPorPeriodo.get(per);
-          const grupoVigPeriodo = reg?.Grupo_Inicio_Vigente || grupoOrig;
           const infoCursos = obtenerInfoCursosPeriodo(cod, per, carreraSel);
           const cicloLlevado = infoCursos.cicloModal;
-          const cohortesDest = detectarCohortesDestino(per, cicloLlevado, grupoVigPeriodo, carreraSel);
+          const cohortesDest = detectarCohortesDestino(per, cicloLlevado, grupoOrig, carreraSel);
           const cohorteTxt = cohortesDest.length > 0
             ? `Cohorte: ${cohortesDest[0].grupo} (N${cicloLlevado})`
             : (cicloLlevado ? `Ciclo ${cicloLlevado}` : "Ciclo sin especificar");
