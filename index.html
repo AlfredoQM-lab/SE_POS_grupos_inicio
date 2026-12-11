@@ -217,7 +217,13 @@
       background: rgba(34, 197, 94, 0.06);
       cursor: pointer;
     }
-    .step-node.matriculado:hover {
+    .step-node.reserva-sin-cursos {
+      border-color: rgba(245, 158, 11, 0.65);
+      background: rgba(245, 158, 11, 0.07);
+      cursor: pointer;
+    }
+    .step-node.matriculado:hover,
+    .step-node.reserva-sin-cursos:hover {
       border-color: var(--accent);
       transform: translateY(-1px);
     }
@@ -228,6 +234,7 @@
     }
     .step-node.ausente { border-style: dashed; opacity: 0.85; }
     .step-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 700; }
+    .tag-estado-mat { font-size: 0.71rem; font-weight: 700; }
     .step-sub { font-size: 0.74rem; color: var(--muted); margin-top: 4px; }
     .step-meta { font-size: 0.73rem; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
     .step-cohorte {
@@ -569,7 +576,7 @@
               <td class="num">${c.Creditos ?? 0}</td>
             </tr>
           `).join("")
-        : `<tr><td colspan="4" class="sub">No hay cursos detallados en cursos_trayectoria.json para este periodo (${reg.Cur_Cantidad ?? 0} curso(s) reportados en matrícula).</td></tr>`;
+        : `<tr><td colspan="4" class="sub">No hay cursos detallados en cursos_trayectoria.json para este periodo (${reg.Cur_Cantidad ?? 0} curso(s) reportados en matrícula · Estado: ${reg.Mat_Estado || "—"}).</td></tr>`;
 
       document.getElementById("mc-tbody").innerHTML = filas;
       document.getElementById("modal-cursos-periodo").classList.add("open");
@@ -755,7 +762,6 @@
       }
     }
 
-    // Construye una caja N1 -> N4 por cada cohorte distinta a la que se acopló el alumno
     function construirCajaNuevaCohorte(cod, filasAlumno, mapaNivelesOrig, grupoOrig, carreraSel) {
       const grpF = gruposData.filter(g => !carreraSel || g.Base_Carrera === carreraSel);
       const mapGrp = new Map(grpF.map(g => [g.Grupo_Inicio, g]));
@@ -937,6 +943,19 @@
         const nivelGrpObj = mapaNiveles.get(per);
         const estaMatriculado = reg && reg.Estado_Validacion_Registro !== "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO";
 
+        const estadoRaw = String(reg?.Mat_Estado || "").trim().toUpperCase();
+        const esReservaORetiro = estaMatriculado && (
+          estadoRaw.includes("RESERVA") ||
+          estadoRaw.includes("RETIRO") ||
+          (Number(reg?.Cur_Cantidad || 0) === 0 && estadoRaw && estadoRaw !== "MATRICULADO")
+        );
+
+        const etiquetaEstadoMat = !estaMatriculado
+          ? "— Sin mat."
+          : (estadoRaw && estadoRaw !== "MATRICULADO")
+            ? `● ${reg.Mat_Estado}`
+            : "✓ Matriculado";
+
         const infoCursos = estaMatriculado ? obtenerInfoCursosPeriodo(cod, per, carreraSel) : { cursos: [], cicloModal: null };
         const cicloLlevado = infoCursos.cicloModal;
         const cohortesDest = estaMatriculado ? detectarCohortesDestino(per, cicloLlevado, grupoOrig, carreraSel) : [];
@@ -944,7 +963,7 @@
         let htmlCohorte = "";
         let esAcopladoOtraCohorte = false;
 
-        if (estaMatriculado) {
+        if (estaMatriculado && !esReservaORetiro) {
           const coincideConOriginal = nivelGrpObj && cicloLlevado && nivelGrpObj.num === cicloLlevado;
           if (coincideConOriginal) {
             htmlCohorte = `<div class="step-cohorte"><span class="badge b-ok">En cohorte orig. · N${nivelGrpObj.num}</span></div>`;
@@ -961,7 +980,15 @@
           } else if (cicloLlevado) {
             htmlCohorte = `<div class="step-cohorte"><span class="sub">Ciclo reportado: <strong>Ciclo ${cicloLlevado}</strong></span></div>`;
           }
+        } else if (esReservaORetiro) {
+          htmlCohorte = `<div class="step-cohorte"><span class="badge b-pa">Sin cursos por ${reg.Mat_Estado}</span></div>`;
         }
+
+        const claseTarjeta = !estaMatriculado
+          ? "ausente"
+          : esReservaORetiro
+            ? "reserva-sin-cursos"
+            : (esAcopladoOtraCohorte ? "acoplado" : "matriculado");
 
         const cursosMiniHtml = infoCursos.cursos.length > 0
           ? `<div class="cursos-mini">` + infoCursos.cursos.slice(0, 3).map(c =>
@@ -974,10 +1001,10 @@
           : "";
 
         return `
-          <div class="step-node ${estaMatriculado ? (esAcopladoOtraCohorte ? "acoplado" : "matriculado") : "ausente"}" ${estaMatriculado ? `data-per-modal="${per}"` : ""}>
+          <div class="step-node ${claseTarjeta}" ${estaMatriculado ? `data-per-modal="${per}"` : ""}>
             <div class="step-top">
               <span>${per}</span>
-              <span>${estaMatriculado ? "✓ Matriculado" : "— Sin mat."}</span>
+              <span class="tag-estado-mat">${etiquetaEstadoMat}</span>
             </div>
             <div class="step-sub">
               ${nivelGrpObj ? `Grupo orig.: <strong>${nivelGrpObj.txt}</strong>` : (esAperturaGrupo ? "Grupo orig. activo" : "Fuera de ruta del grupo")}
