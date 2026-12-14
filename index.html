@@ -467,6 +467,7 @@
       </select>
       <button class="action-btn" id="btn-cotejo-prev" title="Alumno anterior de la lista filtrada">← Ant.</button>
       <button class="action-btn" id="btn-cotejo-next" title="Siguiente alumno de la lista filtrada">Sig. →</button>
+      <button class="action-btn" id="btn-descargar-excel-atipicos" title="Descargar Excel con todos los alumnos que no siguen ciclo a ciclo su grupo">⬇ Excel Atípicos</button>
     </div>
 
     <div class="cotejo-grid" id="cotejo-detalle">
@@ -593,7 +594,6 @@
       return cic !== null && cic >= 2;
     }
 
-    // Evalúa si un alumno sigue estrictamente los niveles N1..N4 de su Grupo_Inicio_Original o presenta algún caso atípico
     function evaluarPerfilTrayectoriaAlumno(cod, filasAlumno, carreraSel) {
       const grupoOrig = filasAlumno[0]?.Grupo_Inicio_Original || "SIN_GRUPO";
       const infoGrupo = gruposData.find(
@@ -915,7 +915,6 @@
       const grupoFiltro = selGrupo.value;
       const modoTrayectoria = document.getElementById("select-filtro-trayectoria-cotejo").value;
 
-      // Agrupar filas por alumno para evaluar su perfil completo
       const filasPorAlumno = new Map();
       almF.forEach(r => {
         if (grupoFiltro && r.Grupo_Inicio_Original !== grupoFiltro) return;
@@ -950,7 +949,6 @@
         }
       });
 
-      // Actualizar contadores en el selector de modo
       const selModo = document.getElementById("select-filtro-trayectoria-cotejo");
       const totalBase = filasPorAlumno.size;
       selModo.options[0].textContent = `Solo atípicos / fuera de ruta (${cntAtipicos})`;
@@ -983,6 +981,7 @@
       const idxActual = listaAlumnosCotejoActual.indexOf(alumnoSeleccionado);
       document.getElementById("btn-cotejo-prev").disabled = idxActual <= 0;
       document.getElementById("btn-cotejo-next").disabled = idxActual < 0 || idxActual >= listaAlumnosCotejoActual.length - 1;
+      document.getElementById("btn-descargar-excel-atipicos").disabled = cntAtipicos === 0;
     }
 
     function construirCajaNuevaCohorte(cod, filasAlumno, mapaNivelesOrig, grupoOrig, carreraSel) {
@@ -1344,6 +1343,185 @@
       });
     }
 
+    function resumirAlumnoParaExcel(cod, filasAlumno, carreraSel) {
+      const grupoOrig = filasAlumno[0]?.Grupo_Inicio_Original || "SIN_GRUPO";
+      const ultimoVigente = [...filasAlumno].reverse().find(r => r.Grupo_Inicio_Vigente)?.Grupo_Inicio_Vigente || grupoOrig;
+      const anioCod = filasAlumno[0]?.Anio_Cod_Alumno ?? "";
+      const tipoIng = filasAlumno[0]?.Tipo_Ingresante ?? "";
+      const carrera = filasAlumno[0]?.Base_Carrera || carreraSel || "TODAS";
+
+      const infoGrupo = gruposData.find(
+        g => g.Grupo_Inicio === grupoOrig && (!carreraSel || g.Base_Carrera === carreraSel)
+      );
+
+      const mapaNiveles = new Map();
+      if (infoGrupo) {
+        if (infoGrupo.Periodo_N1) mapaNiveles.set(infoGrupo.Periodo_N1, 1);
+        if (infoGrupo.Periodo_N2) mapaNiveles.set(infoGrupo.Periodo_N2, 2);
+        if (infoGrupo.Periodo_N3) mapaNiveles.set(infoGrupo.Periodo_N3, 3);
+        if (infoGrupo.Periodo_N4) mapaNiveles.set(infoGrupo.Periodo_N4, 4);
+      }
+
+      const nivelesOrigCursados = [];
+      const cohortesSet = new Set();
+      const desviosDetalle = [];
+
+      filasAlumno.forEach(r => {
+        const estaMat = r.Estado_Validacion_Registro !== "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO";
+        if (!estaMat) {
+          desviosDetalle.push(`${r.Mat_Periodo}: Reg. excluido (${r.Estado_Validacion_Registro})`);
+          return;
+        }
+
+        const estadoRaw = String(r.Mat_Estado || "").trim().toUpperCase();
+        const esResRet =
+          estadoRaw.includes("RESERVA") ||
+          estadoRaw.includes("RETIRO") ||
+          r.Estado_Validacion_Registro === "CONSIDERADO_RESERVA" ||
+          r.Estado_Validacion_Registro === "CONSIDERADO_RETIRO";
+
+        if (esResRet) {
+          desviosDetalle.push(`${r.Mat_Periodo}: ${r.Mat_Estado} (${r.Calc_Condicion})`);
+          return;
+        }
+
+        const infoCur = obtenerInfoCursosPeriodo(cod, r.Mat_Periodo, r.Base_Carrera || carreraSel);
+        const cic = infoCur.cicloModal ?? infoCur.cicloMax;
+        const nivelEsp = mapaNiveles.get(r.Mat_Periodo);
+        const dests = detectarCohortesDestino(r.Mat_Periodo, cic, grupoOrig, r.Base_Carrera || carreraSel);
+        const otraCohorte = dests.find(d => !d.esOriginal);
+
+        if (nivelEsp && cic === nivelEsp) {
+          nivelesOrigCursados.push(`N${nivelEsp}(${r.Calc_Condicion})`);
+        }
+
+        if (r.Calc_Condicion === "NE" && cic !== null && cic >= 2) {
+          desviosDetalle.push(`${r.Mat_Periodo}: NE inicia en Ciclo ${cic}`);
+        }
+        if (otraCohorte) {
+          cohortesSet.add(otraCohorte.grupo);
+        }
+        if (r.Grupo_Inicio_Vigente && r.Grupo_Inicio_Vigente !== grupoOrig) {
+          desviosDetalle.push(`${r.Mat_Periodo}: Grupo vig. ${r.Grupo_Inicio_Vigente} (C${cic ?? "?"})`);
+        } else if (!nivelEsp) {
+          desviosDetalle.push(`${r.Mat_Periodo}: Fuera de N1–N4 del grupo (C${cic ?? "?"}, ${r.Calc_Condicion})`);
+        } else if (cic !== null && cic !== nivelEsp) {
+          desviosDetalle.push(`${r.Mat_Periodo}: Llevó C${cic} en N${nivelEsp} (${r.Calc_Condicion})`);
+        }
+      });
+
+      const perfil = evaluarPerfilTrayectoriaAlumno(cod, filasAlumno, carreraSel);
+
+      return {
+        carrera,
+        cod,
+        anioCod,
+        grupoOrig,
+        ultimoVigente,
+        tipoIng,
+        motivo: perfil.etiqueta,
+        nivelesOrig: nivelesOrigCursados.join(", ") || "—",
+        cohortesAcopladas: [...cohortesSet].join(", ") || "—",
+        desvios: desviosDetalle.join(" | ") || "—"
+      };
+    }
+
+    function escapeXml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function descargarExcelAtipicos() {
+      const carreraSel = getCarreraSeleccionada();
+      const grupoFiltro = document.getElementById("select-grupo-cotejo").value;
+
+      const filasPorAlumno = new Map();
+      alumnosData.forEach(r => {
+        if (carreraSel && r.Base_Carrera !== carreraSel) return;
+        if (grupoFiltro && r.Grupo_Inicio_Original !== grupoFiltro) return;
+        if (!r.Base_Cod_Alumno) return;
+        if (!filasPorAlumno.has(r.Base_Cod_Alumno)) filasPorAlumno.set(r.Base_Cod_Alumno, []);
+        filasPorAlumno.get(r.Base_Cod_Alumno).push(r);
+      });
+
+      const registrosExportar = [];
+      [...filasPorAlumno.entries()].sort((a, b) => a[0].localeCompare(b[0])).forEach(([cod, filas]) => {
+        filas.sort((a, b) => String(a.Mat_Periodo).localeCompare(String(b.Mat_Periodo)));
+        const perfil = evaluarPerfilTrayectoriaAlumno(cod, filas, carreraSel);
+        if (perfil.esAtipico) {
+          registrosExportar.push(resumirAlumnoParaExcel(cod, filas, carreraSel));
+        }
+      });
+
+      if (registrosExportar.length === 0) {
+        alert("No hay alumnos atípicos para exportar con el filtro actual.");
+        return;
+      }
+
+      const encabezados = [
+        "Carrera",
+        "Cod_Alumno",
+        "Anio_Cod_Alumno",
+        "Grupo_Inicio_Original",
+        "Grupo_Inicio_Vigente_Final",
+        "Tipo_Ingresante",
+        "Motivo_Atipico",
+        "Niveles_Orig_Cursados",
+        "Cohortes_Acopladas",
+        "Detalle_Desvios"
+      ];
+
+      const filasHtml = registrosExportar.map(item => `
+        <tr>
+          <td>${escapeXml(item.carrera)}</td>
+          <td style="mso-number-format:'\\@';">${escapeXml(item.cod)}</td>
+          <td>${escapeXml(item.anioCod)}</td>
+          <td style="mso-number-format:'\\@';">${escapeXml(item.grupoOrig)}</td>
+          <td style="mso-number-format:'\\@';">${escapeXml(item.ultimoVigente)}</td>
+          <td>${escapeXml(item.tipoIng)}</td>
+          <td>${escapeXml(item.motivo)}</td>
+          <td>${escapeXml(item.nivelesOrig)}</td>
+          <td>${escapeXml(item.cohortesAcopladas)}</td>
+          <td>${escapeXml(item.desvios)}</td>
+        </tr>
+      `).join("");
+
+      const htmlExcel = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8" />
+        </head>
+        <body>
+          <table border="1">
+            <thead>
+              <tr>${encabezados.map(h => `<th>${escapeXml(h)}</th>`).join("")}</tr>
+            </thead>
+            <tbody>${filasHtml}</tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(["\uFEFF", htmlExcel], {
+        type: "application/vnd.ms-excel;charset=utf-8;"
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const sufijoCarrera = carreraSel ? `_${carreraSel.replace(/[^A-Za-z0-9_-]+/g, "_")}` : "_TODAS";
+      const sufijoGrupo = grupoFiltro ? `_${grupoFiltro.replace(/[^A-Za-z0-9_-]+/g, "_")}` : "";
+      a.href = url;
+      a.download = `alumnos_atipicos_trayectoria${sufijoCarrera}${sufijoGrupo}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -1422,6 +1600,7 @@
         renderCotejo();
       }
     });
+    document.getElementById("btn-descargar-excel-atipicos").addEventListener("click", descargarExcelAtipicos);
 
     async function init() {
       const estadoEl = document.getElementById("estado-carga");
