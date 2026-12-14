@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Auditoría de Trayectorias Posgrado — NE / RE / PA</title>
+  <title>Auditoría de Trayectorias Posgrado — Contenedores y NE / RE / PA</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -47,17 +47,17 @@
       background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 13px;
+      padding: 8px 12px;
       border-radius: 8px;
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.83rem;
+      font-size: 0.82rem;
     }
     .tab-btn:hover { border-color: var(--accent); }
     .tab-btn.active { background: var(--accent); color: #062033; border-color: var(--accent); }
     .kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 12px;
       margin-bottom: 18px;
     }
@@ -72,9 +72,14 @@
       background: rgba(244, 63, 94, 0.06);
       cursor: pointer;
     }
-    .kpi .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi .val { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
-    .kpi .hint { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .kpi.aviso {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.06);
+      cursor: pointer;
+    }
+    .kpi .label { font-size: 0.71rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .val { font-size: 1.28rem; font-weight: 700; margin-top: 4px; }
+    .kpi .hint { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -92,7 +97,7 @@
       border: 1px solid var(--border);
       padding: 7px 11px;
       border-radius: 7px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
     }
     input:focus, select:focus { outline: none; border-color: var(--accent); }
     button.action-btn { cursor: pointer; font-weight: 600; }
@@ -115,7 +120,7 @@
     th { position: sticky; top: 0; background: #090f1d; color: var(--accent); font-weight: 700; z-index: 2; }
     tr:hover td { background: rgba(56, 189, 248, 0.06); }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.71rem; font-weight: 700; }
     .b-ne { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
     .b-re { background: rgba(34, 197, 94, 0.18); color: #86efac; }
     .b-pa { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
@@ -159,8 +164,6 @@
       margin-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
-
-    /* BLOQUES DE COHORTES LADO A LADO */
     .cohortes-comparativa {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
@@ -216,8 +219,8 @@
       margin-top: 10px;
     }
     .step-node {
-      min-width: 220px;
-      max-width: 255px;
+      min-width: 225px;
+      max-width: 260px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -288,7 +291,7 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      width: min(780px, 100%);
+      width: min(860px, 100%);
       max-height: 82vh;
       display: flex;
       flex-direction: column;
@@ -309,7 +312,7 @@
 <body>
   <header>
     <div>
-      <h1>Auditoría de Trayectorias Posgrado — NE / RE / PA</h1>
+      <h1>Auditoría de Trayectorias Posgrado — Contenedores y NE / RE / PA</h1>
       <div class="sub" id="subtitulo-carrera">Inicializando visor...</div>
     </div>
     <div class="header-controls">
@@ -322,6 +325,7 @@
         <button class="tab-btn" data-tab="grupos">2. Grupos (N1–N4)</button>
         <button class="tab-btn" data-tab="alumnos">3. Auditoría Alumnos</button>
         <button class="tab-btn" data-tab="cotejo">4. Cotejo Alumno vs. Grupo</button>
+        <button class="tab-btn" data-tab="contenedores">5. Contenedores (Curso)</button>
       </div>
     </div>
   </header>
@@ -345,12 +349,14 @@
             <th class="num">Total Cabecera</th>
             <th class="num">Considerados</th>
             <th class="num">No Considerados</th>
+            <th class="num">Excl. Ruido Curso</th>
             <th class="num">NE</th>
             <th class="num">RE</th>
             <th class="num">PA</th>
             <th class="num">Reserva</th>
             <th class="num">Retiro</th>
-            <th class="num">Cursos</th>
+            <th class="num">Cursos Vál.</th>
+            <th class="num">Cursos Ruido</th>
             <th class="num">Créditos</th>
           </tr>
         </thead>
@@ -405,10 +411,20 @@
       </select>
       <select id="filtro-validacion">
         <option value="">Validación: Todas</option>
-        <option value="CONSIDERADO_CON_CURSOS">CONSIDERADO_CON_CURSOS</option>
+        <option value="CONSIDERADO_CON_CURSOS_VALIDOS">CONSIDERADO_CON_CURSOS_VALIDOS</option>
         <option value="CONSIDERADO_RESERVA">CONSIDERADO_RESERVA</option>
         <option value="CONSIDERADO_RETIRO">CONSIDERADO_RETIRO</option>
+        <option value="EXCLUIDO_SOLO_CURSO_UNIPERSONAL">EXCLUIDO_SOLO_CURSO_UNIPERSONAL</option>
+        <option value="EXCLUIDO_CURSO_DESCONECTADO">EXCLUIDO_CURSO_DESCONECTADO</option>
         <option value="NO_CONSIDERAR_SIN_CURSO_NI_ESTADO">NO_CONSIDERAR_SIN_CURSO_NI_ESTADO</option>
+      </select>
+      <select id="filtro-alerta">
+        <option value="">Alerta curso: Todas</option>
+        <option value="CON_ALERTA">Solo con alerta (1 curso / ruido)</option>
+        <option value="UN_SOLO_CURSO_VALIDO">UN_SOLO_CURSO_VALIDO</option>
+        <option value="CON_CURSO_RUIDO_MEZCLADO">CON_CURSO_RUIDO_MEZCLADO</option>
+        <option value="UN_SOLO_CURSO_VALIDO_Y_RUIDO">UN_SOLO_CURSO_VALIDO_Y_RUIDO</option>
+        <option value="SIN_ALERTA">SIN_ALERTA</option>
       </select>
     </div>
     <div class="table-wrap">
@@ -419,15 +435,17 @@
             <th class="num">Año Cód.</th>
             <th>Periodo</th>
             <th>Estado Mat.</th>
-            <th class="num">Cursos</th>
+            <th class="num">Cur. Vál.</th>
+            <th class="num">Cur. Brut.</th>
+            <th class="num">Unip. / Desc.</th>
             <th>Ciclo Curso</th>
             <th class="num">Créditos</th>
             <th>Validación Registro</th>
+            <th>Alerta Auditoría</th>
             <th class="num">Seq</th>
             <th>Prev.</th>
             <th>Calc. Condición</th>
             <th>Tipo Ingresante</th>
-            <th>Condición SIGU</th>
             <th>Grupo Inicio Orig.</th>
             <th>Grupo Inicio Vig.</th>
           </tr>
@@ -469,7 +487,7 @@
       </select>
       <button class="action-btn" id="btn-cotejo-prev" title="Alumno anterior de la lista filtrada">← Ant.</button>
       <button class="action-btn" id="btn-cotejo-next" title="Siguiente alumno de la lista filtrada">Sig. →</button>
-      <button class="action-btn" id="btn-descargar-excel-atipicos" title="Descargar Excel con los alumnos filtrados que no siguen ciclo a ciclo su grupo">⬇ Excel Atípicos</button>
+      <button class="action-btn" id="btn-descargar-excel-atipicos" title="Descargar Excel con los alumnos filtrados que no siguen ciclo a ciclo su grupo">⬇ Excel</button>
     </div>
 
     <div class="cotejo-grid" id="cotejo-detalle">
@@ -479,7 +497,39 @@
     </div>
   </section>
 
-  <!-- MODAL DETALLE DE CURSOS DEL PERIODO -->
+  <!-- VISTA 5: CONTENEDORES POR PERIODO Y CURSO -->
+  <section id="tab-contenedores" class="hidden">
+    <div class="toolbar">
+      <input type="text" id="filtro-contenedor-q" placeholder="Buscar periodo, código o nombre de curso, o grupo..." style="min-width:260px;" />
+      <select id="filtro-estado-contenedor">
+        <option value="">Estado contenedor: Todos</option>
+        <option value="VALIDO_EN_GRUPO">VALIDO_EN_GRUPO (&gt; 1 alumno)</option>
+        <option value="RUIDO_UNIPERSONAL">RUIDO_UNIPERSONAL (1 solo alumno)</option>
+        <option value="RUIDO_DESCONECTADO">RUIDO_DESCONECTADO</option>
+      </select>
+      <span class="sub" id="resumen-contenedores"></span>
+    </div>
+    <div class="table-wrap">
+      <table id="tabla-contenedores">
+        <thead>
+          <tr>
+            <th>Periodo</th>
+            <th>Cód. Curso</th>
+            <th>Curso</th>
+            <th>Ciclo</th>
+            <th class="num">Alumnos</th>
+            <th>Grupo Dominante</th>
+            <th class="num">% Dominio</th>
+            <th>Estado Contenedor</th>
+            <th class="num">Válido</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- MODAL DETALLE CURSOS DEL PERIODO -->
   <div class="modal-backdrop" id="modal-cursos-periodo">
     <div class="modal-card">
       <div class="modal-head">
@@ -496,7 +546,10 @@
               <tr>
                 <th>Código</th>
                 <th>Curso</th>
-                <th>Ciclo Curso</th>
+                <th>Ciclo</th>
+                <th class="num">Alumnos Curso</th>
+                <th>Grupo Dominante</th>
+                <th>Estado Curso</th>
                 <th class="num">Créditos</th>
               </tr>
             </thead>
@@ -515,11 +568,11 @@
     let gruposData = [];
     let alumnosData = [];
     let cursosData = [];
+    let contenedoresData = [];
     let paginaActual = 1;
     let alumnoSeleccionado = "";
     let listaAlumnosCotejoActual = [];
 
-    // Índice rápido: "carrera||cod_alumno||periodo" -> { cursos, cicloModal, cicloMax }
     let indexCursosPorPeriodo = new Map();
 
     function badgeCondicion(c) {
@@ -532,6 +585,21 @@
     function badgeIngresante(t) {
       if (t === "INGRESANTE ANTIGUO") return `<span class="badge b-ant">INGRESANTE ANTIGUO</span>`;
       return t ?? "-";
+    }
+
+    function badgeEstadoCurso(est, esValido) {
+      if (est === "VALIDO_EN_GRUPO" || esValido === 1) {
+        return `<span class="badge b-ok">${est || "VALIDO_EN_GRUPO"}</span>`;
+      }
+      if (est === "RUIDO_UNIPERSONAL") {
+        return `<span class="badge b-pa">RUIDO_UNIPERSONAL</span>`;
+      }
+      return `<span class="badge b-warn">${est || "RUIDO_DESCONECTADO"}</span>`;
+    }
+
+    function badgeAlerta(alerta) {
+      if (!alerta || alerta === "SIN_ALERTA") return `<span class="sub">SIN_ALERTA</span>`;
+      return `<span class="badge b-pa">${alerta}</span>`;
     }
 
     function fmtPct(parte, base) {
@@ -551,15 +619,58 @@
       return Number.isFinite(cic) && cic > 0 ? cic : null;
     }
 
-    function construirIndiceCursos() {
+    function construirIndiceCursosYContenedores() {
       indexCursosPorPeriodo.clear();
       const agrupado = new Map();
+      const contMap = new Map();
 
       cursosData.forEach(c => {
-        const key = `${c.Base_Carrera || ""}||${c.Base_Cod_Alumno || ""}||${c.Mat_Periodo || ""}`;
+        const carrera = c.Base_Carrera || "";
+        const codAl = c.Base_Cod_Alumno || "";
+        const per = c.Mat_Periodo || "";
+        const codCur = c.Cod_Curso || "";
+        const cicRes = resolverCicloCurso(c);
+        const esVal = c.Es_Curso_Valido !== undefined && c.Es_Curso_Valido !== null
+          ? Number(c.Es_Curso_Valido)
+          : (Number(c.Alumnos_En_Curso || 0) > 1 && cicRes ? 1 : 0);
+        const estCur = c.Estado_Curso || (esVal === 1 ? "VALIDO_EN_GRUPO" : (Number(c.Alumnos_En_Curso || 0) <= 1 ? "RUIDO_UNIPERSONAL" : "RUIDO_DESCONECTADO"));
+
+        const itemEnriquecido = {
+          ...c,
+          _cicloResuelto: cicRes,
+          _esCursoValido: esVal,
+          _estadoCurso: estCur
+        };
+
+        const key = `${carrera}||${codAl}||${per}`;
         if (!agrupado.has(key)) agrupado.set(key, []);
-        agrupado.get(key).push({ ...c, _cicloResuelto: resolverCicloCurso(c) });
+        agrupado.get(key).push(itemEnriquecido);
+
+        const cKey = `${carrera}||${per}||${codCur}`;
+        if (!contMap.has(cKey)) {
+          contMap.set(cKey, {
+            Base_Carrera: carrera,
+            Mat_Periodo: per,
+            Cod_Curso: codCur,
+            Nombre_Curso: c.Nombre_Curso || codCur,
+            Ciclo_Curso: cicRes,
+            Alumnos_En_Curso: Number(c.Alumnos_En_Curso || 0),
+            Grupo_Dominante_Curso: c.Grupo_Dominante_Curso || "—",
+            Ratio_Grupo_Dominante: c.Ratio_Grupo_Dominante !== undefined && c.Ratio_Grupo_Dominante !== null ? Number(c.Ratio_Grupo_Dominante) : null,
+            Es_Curso_Valido: esVal,
+            Estado_Curso: estCur,
+            _alumnosSet: new Set()
+          });
+        }
+        const contEntry = contMap.get(cKey);
+        if (codAl) contEntry._alumnosSet.add(codAl);
+        if (!contEntry.Ciclo_Curso && cicRes) contEntry.Ciclo_Curso = cicRes;
+        if (!contEntry.Alumnos_En_Curso && contEntry._alumnosSet.size > 0) {
+          contEntry.Alumnos_En_Curso = contEntry._alumnosSet.size;
+        }
       });
+
+      contenedoresData = [...contMap.values()].map(({ _alumnosSet, ...rest }) => rest);
 
       agrupado.forEach((lista, key) => {
         const conteo = new Map();
@@ -596,6 +707,11 @@
       return cic !== null && cic >= 2;
     }
 
+    function esRegistroExcluido(reg) {
+      const est = String(reg.Estado_Validacion_Registro || "");
+      return est.startsWith("NO_CONSIDERAR") || est.startsWith("EXCLUIDO");
+    }
+
     function evaluarPerfilTrayectoriaAlumno(cod, filasAlumno, carreraSel) {
       const grupoOrig = filasAlumno[0]?.Grupo_Inicio_Original || "SIN_GRUPO";
       const infoGrupo = gruposData.find(
@@ -629,12 +745,18 @@
 
       const motivos = [];
 
-      const validas = filasAlumno.filter(r => r.Estado_Validacion_Registro !== "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO");
-      const noValidas = filasAlumno.filter(r => r.Estado_Validacion_Registro === "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO");
+      const validas = filasAlumno.filter(r => !esRegistroExcluido(r));
+      const excluidas = filasAlumno.filter(r => esRegistroExcluido(r));
 
-      if (noValidas.length > 0) {
+      if (excluidas.length > 0) {
         tieneOtroDesfase = true;
-        motivos.push("Reg. excluido");
+        const tieneRuidoExcl = excluidas.some(x =>
+          String(x.Estado_Validacion_Registro || "").includes("UNIPERSONAL") ||
+          String(x.Estado_Validacion_Registro || "").includes("DESCONECTADO") ||
+          Number(x.Cur_Unipersonales_Cnt || 0) > 0 ||
+          Number(x.Cur_Desconectados_Cnt || 0) > 0
+        );
+        motivos.push(tieneRuidoExcl ? "Curso ruido excl." : "Reg. excluido");
       }
 
       validas.forEach(r => {
@@ -663,14 +785,12 @@
           if (!motivos.includes(`NE en C${cic}`)) motivos.push(`NE en C${cic}`);
         }
 
-        // Excede N4 / ciclo y se acopla a otra cohorte identificada ("Cambio de cohorte jalados")
         if (postNivel4 && (otraCohorte || (r.Grupo_Inicio_Vigente && r.Grupo_Inicio_Vigente !== grupoOrig))) {
           tieneCambioCohorteJalados = true;
           if (!motivos.includes("Cambio cohorte jalados")) motivos.push("Cambio cohorte jalados");
           return;
         }
 
-        // Excede N4 / ciclo y NO va a otra cohorte identificada (dictado ad-hoc / solo para ellos)
         if (postNivel4 && !otraCohorte && (!r.Grupo_Inicio_Vigente || r.Grupo_Inicio_Vigente === grupoOrig)) {
           tieneExcedeSinCohorte = true;
           if (!motivos.includes("Excede N4 sin cohorte")) motivos.push("Excede N4 sin cohorte");
@@ -745,10 +865,13 @@
               <td><strong>${c.Cod_Curso ?? ""}</strong></td>
               <td>${c.Nombre_Curso ?? c.Cod_Curso ?? ""}</td>
               <td>${c._cicloResuelto ? `<span class="badge b-ne">Ciclo ${c._cicloResuelto}</span>` : "—"}</td>
+              <td class="num">${c.Alumnos_En_Curso ?? "—"}</td>
+              <td>${c.Grupo_Dominante_Curso ?? "—"}</td>
+              <td>${badgeEstadoCurso(c._estadoCurso, c._esCursoValido)}</td>
               <td class="num">${c.Creditos ?? 0}</td>
             </tr>
           `).join("")
-        : `<tr><td colspan="4" class="sub">No hay cursos detallados en cursos_trayectoria.json para este periodo (${reg.Cur_Cantidad ?? 0} curso(s) reportados en matrícula · Estado: ${reg.Mat_Estado || "—"}).</td></tr>`;
+        : `<tr><td colspan="7" class="sub">No hay cursos detallados en cursos_trayectoria.json para este periodo (${reg.Cur_Cantidad ?? 0} curso(s) válidos · Estado: ${reg.Mat_Estado || "—"}).</td></tr>`;
 
       document.getElementById("mc-tbody").innerHTML = filas;
       document.getElementById("modal-cursos-periodo").classList.add("open");
@@ -761,16 +884,20 @@
       if (e.target.id === "modal-cursos-periodo") e.currentTarget.classList.remove("open");
     });
 
+    function activarTab(nombreTab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === nombreTab));
+      ["resumen", "grupos", "alumnos", "cotejo", "contenedores"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== nombreTab);
+      });
+      if (nombreTab === "cotejo") renderCotejo();
+      if (nombreTab === "contenedores") renderContenedores();
+    }
+
     function abrirEnCotejo(cod) {
       alumnoSeleccionado = cod;
       document.getElementById("input-buscar-alumno-cotejo").value = cod;
       document.getElementById("select-filtro-trayectoria-cotejo").value = "TODOS";
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.querySelector('.tab-btn[data-tab="cotejo"]').classList.add("active");
-      ["resumen", "grupos", "alumnos", "cotejo"].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== "cotejo");
-      });
-      renderCotejo();
+      activarTab("cotejo");
     }
 
     function renderKPIs() {
@@ -778,38 +905,41 @@
       const resF = resumenData.filter(r => !carreraSel || r.Base_Carrera === carreraSel);
       const grpF = gruposData.filter(r => !carreraSel || r.Base_Carrera === carreraSel);
       const almF = alumnosData.filter(r => !carreraSel || r.Base_Carrera === carreraSel);
+      const contF = contenedoresData.filter(r => !carreraSel || r.Base_Carrera === carreraSel);
 
       const alumnosUnicos = new Set(almF.map(r => r.Base_Cod_Alumno)).size;
       const totalNE = resF.reduce((a, b) => a + (Number(b.NE_Ingresantes) || 0), 0);
       const totalRE = resF.reduce((a, b) => a + (Number(b.RE_Promovidos) || 0), 0);
       const totalPA = resF.reduce((a, b) => a + (Number(b.PA_Reincorporados) || 0), 0);
       const totalNoCons = resF.reduce((a, b) => a + (Number(b.Alumnos_No_Considerados) || 0), 0);
-      const ingAntiguos = new Set(
-        almF.filter(r => r.Tipo_Ingresante === "INGRESANTE ANTIGUO").map(r => r.Base_Cod_Alumno)
-      ).size;
       const neCiclo2Mas = new Set(
         almF.filter(r => esRegistroNEConCiclo2Mas(r)).map(r => r.Base_Cod_Alumno)
       ).size;
+      const cursosRuidoCnt = contF.filter(c => c.Es_Curso_Valido === 0).length;
 
       document.getElementById("kpi-container").innerHTML = `
         <div class="kpi"><div class="label">Grupos de Inicio</div><div class="val">${grpF.length}</div><div class="hint">Cohortes detectadas</div></div>
         <div class="kpi"><div class="label">Alumnos Únicos</div><div class="val">${alumnosUnicos.toLocaleString("es-PE")}</div><div class="hint">${almF.length.toLocaleString("es-PE")} registros</div></div>
         <div class="kpi"><div class="label">Acum. NE / RE / PA</div><div class="val">${totalNE} / ${totalRE} / ${totalPA}</div><div class="hint">Matrículas válidas</div></div>
-        <div class="kpi"><div class="label">Ingresantes Antiguos</div><div class="val">${ingAntiguos}</div><div class="hint">Año código &lt; año 1ra mat.</div></div>
         <div id="kpi-ne-ciclo2" class="kpi ${neCiclo2Mas > 0 ? "alerta" : ""}" title="Clic para auditar estos alumnos"><div class="label">NE en Ciclo ≥ 2</div><div class="val">${neCiclo2Mas}</div><div class="hint">1ra mat. con cursos C2+</div></div>
-        <div class="kpi"><div class="label">No Considerados</div><div class="val">${totalNoCons}</div><div class="hint">Sin curso, reserva ni retiro</div></div>
+        <div id="kpi-cont-ruido" class="kpi ${cursosRuidoCnt > 0 ? "aviso" : ""}" title="Clic para ver contenedores ruido"><div class="label">Contenedores Ruido</div><div class="val">${cursosRuidoCnt}</div><div class="hint">1 alumno o desconectado</div></div>
+        <div class="kpi"><div class="label">No Considerados</div><div class="val">${totalNoCons}</div><div class="hint">Sin curso válido ni estado</div></div>
       `;
 
       const kpiNe2 = document.getElementById("kpi-ne-ciclo2");
       if (kpiNe2) {
         kpiNe2.addEventListener("click", () => {
           document.getElementById("filtro-condicion").value = "NE_CICLO_2_MAS";
-          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-          document.querySelector('.tab-btn[data-tab="alumnos"]').classList.add("active");
-          ["resumen", "grupos", "alumnos", "cotejo"].forEach(t => {
-            document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== "alumnos");
-          });
+          activarTab("alumnos");
           renderAlumnos(true);
+        });
+      }
+
+      const kpiCont = document.getElementById("kpi-cont-ruido");
+      if (kpiCont) {
+        kpiCont.addEventListener("click", () => {
+          document.getElementById("filtro-estado-contenedor").value = "RUIDO_UNIPERSONAL";
+          activarTab("contenedores");
         });
       }
     }
@@ -832,12 +962,14 @@
           <td class="num">${r.Total_Alumnos_Cabecera ?? 0}</td>
           <td class="num">${r.Matriculados_Considerados ?? 0}</td>
           <td class="num">${r.Alumnos_No_Considerados ?? 0}</td>
+          <td class="num">${r.Alumnos_Excluidos_Ruido_Curso ?? 0}</td>
           <td class="num">${r.NE_Ingresantes ?? 0}</td>
           <td class="num">${r.RE_Promovidos ?? 0}</td>
           <td class="num">${r.PA_Reincorporados ?? 0}</td>
           <td class="num">${r.Alumnos_Reserva ?? 0}</td>
           <td class="num">${r.Alumnos_Retiro ?? 0}</td>
           <td class="num">${r.Total_Cursos ?? 0}</td>
+          <td class="num">${r.Cursos_Ruido_Aislados ?? 0}</td>
           <td class="num">${r.Total_Creditos ?? 0}</td>
         </tr>
       `).join("");
@@ -874,6 +1006,7 @@
       const cond = document.getElementById("filtro-condicion").value;
       const ing = document.getElementById("filtro-ingresante").value;
       const val = document.getElementById("filtro-validacion").value;
+      const alerta = document.getElementById("filtro-alerta").value;
 
       const filtrados = alumnosData.filter(r => {
         if (carreraSel && r.Base_Carrera !== carreraSel) return false;
@@ -884,6 +1017,11 @@
         }
         if (ing && r.Tipo_Ingresante !== ing) return false;
         if (val && r.Estado_Validacion_Registro !== val) return false;
+        if (alerta) {
+          const alVal = r.Alerta_Auditoria || "SIN_ALERTA";
+          if (alerta === "CON_ALERTA" && alVal === "SIN_ALERTA") return false;
+          if (alerta !== "CON_ALERTA" && alVal !== alerta) return false;
+        }
         if (q) {
           const hit =
             String(r.Base_Cod_Alumno ?? "").toLowerCase().includes(q) ||
@@ -908,21 +1046,27 @@
           ? `<span class="badge ${esNeAtipico ? "b-warn" : "b-ne"}">Ciclo ${cic}${esNeAtipico ? " ⚠" : ""}</span>`
           : "—";
 
+        const unip = Number(r.Cur_Unipersonales_Cnt || 0);
+        const desc = Number(r.Cur_Desconectados_Cnt || 0);
+        const ruidoTxt = (unip + desc) > 0 ? `${unip} / ${desc}` : "0";
+
         return `
           <tr>
             <td><span class="link-cod" data-cod-jump="${r.Base_Cod_Alumno}">${r.Base_Cod_Alumno ?? ""}</span></td>
             <td class="num">${r.Anio_Cod_Alumno ?? "-"}</td>
             <td>${r.Mat_Periodo ?? ""}</td>
             <td>${r.Mat_Estado ?? ""}</td>
-            <td class="num">${r.Cur_Cantidad ?? 0}</td>
+            <td class="num"><strong>${r.Cur_Cantidad ?? 0}</strong></td>
+            <td class="num">${r.Cur_Cantidad_Bruta ?? r.Cur_Cantidad ?? 0}</td>
+            <td class="num">${ruidoTxt}</td>
             <td>${cicloBadge}</td>
             <td class="num">${r.Cur_Creditos ?? 0}</td>
             <td>${r.Estado_Validacion_Registro ?? ""}</td>
+            <td>${badgeAlerta(r.Alerta_Auditoria)}</td>
             <td class="num">${r.Seq_Num_Valida ?? "-"}</td>
             <td>${r.Seq_Periodo_Prev_Valido ?? "-"}</td>
             <td>${badgeCondicion(r.Calc_Condicion)}</td>
             <td>${badgeIngresante(r.Tipo_Ingresante)}</td>
-            <td>${r.SIGU_Condicion_Raw ?? "-"}</td>
             <td>${r.Grupo_Inicio_Original ?? "-"}</td>
             <td><strong>${r.Grupo_Inicio_Vigente ?? "-"}</strong></td>
           </tr>
@@ -940,6 +1084,50 @@
       document.getElementById("num-pagina").textContent = `Página ${paginaActual} de ${totalPages}`;
       document.getElementById("btn-prev").disabled = paginaActual <= 1;
       document.getElementById("btn-next").disabled = paginaActual >= totalPages;
+    }
+
+    function renderContenedores() {
+      const carreraSel = getCarreraSeleccionada();
+      const q = document.getElementById("filtro-contenedor-q").value.trim().toLowerCase();
+      const estadoSel = document.getElementById("filtro-estado-contenedor").value;
+
+      const base = contenedoresData.filter(c => !carreraSel || c.Base_Carrera === carreraSel);
+      const filtrados = base.filter(c => {
+        if (estadoSel && c.Estado_Curso !== estadoSel) return false;
+        if (q) {
+          const hit =
+            String(c.Mat_Periodo ?? "").toLowerCase().includes(q) ||
+            String(c.Cod_Curso ?? "").toLowerCase().includes(q) ||
+            String(c.Nombre_Curso ?? "").toLowerCase().includes(q) ||
+            String(c.Grupo_Dominante_Curso ?? "").toLowerCase().includes(q);
+          if (!hit) return false;
+        }
+        return true;
+      });
+
+      const validos = filtrados.filter(c => c.Es_Curso_Valido === 1).length;
+      const ruido = filtrados.length - validos;
+      document.getElementById("resumen-contenedores").textContent =
+        `Mostrando ${filtrados.length} contenedores (${validos} válidos · ${ruido} ruido)`;
+
+      document.querySelector("#tabla-contenedores tbody").innerHTML = filtrados.map(c => {
+        const pctDom = c.Ratio_Grupo_Dominante !== null && c.Ratio_Grupo_Dominante !== undefined
+          ? `${Math.round(Number(c.Ratio_Grupo_Dominante) * 100)}%`
+          : "—";
+        return `
+          <tr>
+            <td><strong>${c.Mat_Periodo}</strong></td>
+            <td>${c.Cod_Curso}</td>
+            <td>${c.Nombre_Curso}</td>
+            <td>${c.Ciclo_Curso ? `Ciclo ${c.Ciclo_Curso}` : "—"}</td>
+            <td class="num"><strong>${c.Alumnos_En_Curso}</strong></td>
+            <td>${c.Grupo_Dominante_Curso}</td>
+            <td class="num">${pctDom}</td>
+            <td>${badgeEstadoCurso(c.Estado_Curso, c.Es_Curso_Valido)}</td>
+            <td class="num">${c.Es_Curso_Valido === 1 ? "Sí" : "No"}</td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function poblarControlesCotejo() {
@@ -1044,8 +1232,7 @@
       let cohorteActivaObj = null;
 
       filasAlumno.forEach(r => {
-        const estaMat = r.Estado_Validacion_Registro !== "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO";
-        if (!estaMat) return;
+        if (esRegistroExcluido(r)) return;
 
         const nivelOrigObj = mapaNivelesOrig.get(r.Mat_Periodo);
         const infoCursos = obtenerInfoCursosPeriodo(cod, r.Mat_Periodo, carreraSel);
@@ -1060,10 +1247,7 @@
 
         if (salioDeRutaOriginal && otraCohorte) {
           if (!cohorteActivaObj || cohorteActivaObj.nombre !== otraCohorte.grupo) {
-            cohorteActivaObj = {
-              nombre: otraCohorte.grupo,
-              pasos: new Map()
-            };
+            cohorteActivaObj = { nombre: otraCohorte.grupo, pasos: new Map() };
             cohortesAcopladas.push(cohorteActivaObj);
           }
           cohorteActivaObj.pasos.set(r.Mat_Periodo, { nivelNum: cicloLlevado, cond: r.Calc_Condicion });
@@ -1166,7 +1350,7 @@
           .filter(r =>
             r.Grupo_Inicio_Original === grupoOrig &&
             (!carreraSel || r.Base_Carrera === carreraSel) &&
-            r.Estado_Validacion_Registro !== "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO"
+            !esRegistroExcluido(r)
           )
           .map(r => r.Mat_Periodo)
       )].sort();
@@ -1194,7 +1378,7 @@
         { num: 4, tag: "Nivel 4", per: infoGrupo.Periodo_N4, cnt: infoGrupo.Alumnos_N4, base: infoGrupo.Alumnos_N1 },
       ].map(n => {
         const regPer = n.per ? mapAlumnoPorPeriodo.get(n.per) : null;
-        const infoCur = (regPer && regPer.Estado_Validacion_Registro !== "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO")
+        const infoCur = (regPer && !esRegistroExcluido(regPer))
           ? obtenerInfoCursosPeriodo(cod, n.per, carreraSel)
           : { cicloModal: null };
         const siguioOrig = infoCur.cicloModal === n.num;
@@ -1215,7 +1399,7 @@
         const reg = mapAlumnoPorPeriodo.get(per);
         const esAperturaGrupo = periodosAperturadosGrupo.includes(per);
         const nivelGrpObj = mapaNiveles.get(per);
-        const estaMatriculado = reg && reg.Estado_Validacion_Registro !== "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO";
+        const estaMatriculado = reg && !esRegistroExcluido(reg);
 
         const estadoRaw = String(reg?.Mat_Estado || "").trim().toUpperCase();
         const esReservaORetiro = estaMatriculado && (
@@ -1225,7 +1409,7 @@
         );
 
         const etiquetaEstadoMat = !estaMatriculado
-          ? "— Sin mat."
+          ? "— Excluido"
           : (estadoRaw && estadoRaw !== "MATRICULADO")
             ? `● ${reg.Mat_Estado}`
             : "✓ Matriculado";
@@ -1266,8 +1450,12 @@
 
         const cursosMiniHtml = infoCursos.cursos.length > 0
           ? `<div class="cursos-mini">` + infoCursos.cursos.slice(0, 3).map(c =>
-              `<span>• <strong>${c.Cod_Curso}</strong> (${c._cicloResuelto ? `C${c._cicloResuelto}` : "—"})</span>`
+              `<span>• <strong>${c.Cod_Curso}</strong> (${c._cicloResuelto ? `C${c._cicloResuelto}` : "—"} · ${c.Alumnos_En_Curso ?? "?"} al.)</span>`
             ).join("") + (infoCursos.cursos.length > 3 ? `<span>+ ${infoCursos.cursos.length - 3} curso(s) más</span>` : "") + `</div>`
+          : "";
+
+        const alertaBadge = reg?.Alerta_Auditoria && reg.Alerta_Auditoria !== "SIN_ALERTA"
+          ? `<div style="margin-top:5px;"><span class="badge b-pa">${reg.Alerta_Auditoria}</span></div>`
           : "";
 
         const detalleLinkHtml = estaMatriculado
@@ -1287,12 +1475,13 @@
               ${estaMatriculado ? `
                 ${badgeCondicion(reg.Calc_Condicion)}
                 <span>Seq #${reg.Seq_Num_Valida ?? "-"}</span>
-                <span>· ${reg.Cur_Cantidad ?? 0} cur.</span>
+                <span>· ${reg.Cur_Cantidad ?? 0} vál.</span>
               ` : `
                 <span class="sub">${reg ? reg.Estado_Validacion_Registro : "No registró matrícula"}</span>
               `}
             </div>
             ${htmlCohorte}
+            ${alertaBadge}
             ${cursosMiniHtml}
             ${detalleLinkHtml}
           </div>
@@ -1301,12 +1490,12 @@
 
       const filasTabla = filasAlumno.map(r => {
         const nivelGrpObj = mapaNiveles.get(r.Mat_Periodo);
-        const estaMatriculado = r.Estado_Validacion_Registro !== "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO";
+        const estaMatriculado = !esRegistroExcluido(r);
         const infoCursos = estaMatriculado ? obtenerInfoCursosPeriodo(cod, r.Mat_Periodo, carreraSel) : { cursos: [], cicloModal: null };
         const cicloLlevado = infoCursos.cicloModal;
         const cohortesDest = estaMatriculado ? detectarCohortesDestino(r.Mat_Periodo, cicloLlevado, grupoOrig, carreraSel) : [];
 
-        const cohorteTexto = !estaMatriculado ? "—" :
+        const cohorteTexto = !estaMatriculado ? (r.Estado_Validacion_Registro || "Excluido") :
           (nivelGrpObj && cicloLlevado && nivelGrpObj.num === cicloLlevado)
             ? `${grupoOrig} (N${nivelGrpObj.num})`
             : cohortesDest.length > 0
@@ -1321,6 +1510,7 @@
             <td><strong>${cohorteTexto}</strong></td>
             <td>${r.Mat_Estado ?? ""}</td>
             <td class="num">${r.Cur_Cantidad ?? 0}</td>
+            <td>${badgeAlerta(r.Alerta_Auditoria)}</td>
             <td class="num">${r.Seq_Num_Valida ?? "-"}</td>
             <td>${r.Seq_Periodo_Prev_Valido ?? "-"}</td>
             <td>${badgeCondicion(r.Calc_Condicion)}</td>
@@ -1367,7 +1557,8 @@
                   <th>Ciclo Curso</th>
                   <th>Cohorte en la que cursó</th>
                   <th>Estado Mat.</th>
-                  <th class="num">Cursos</th>
+                  <th class="num">Cur. Vál.</th>
+                  <th>Alerta</th>
                   <th class="num">Seq</th>
                   <th>Prev.</th>
                   <th>Condición</th>
@@ -1419,9 +1610,8 @@
       const desviosDetalle = [];
 
       filasAlumno.forEach(r => {
-        const estaMat = r.Estado_Validacion_Registro !== "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO";
-        if (!estaMat) {
-          desviosDetalle.push(`${r.Mat_Periodo}: Reg. excluido (${r.Estado_Validacion_Registro})`);
+        if (esRegistroExcluido(r)) {
+          desviosDetalle.push(`${r.Mat_Periodo}: ${r.Estado_Validacion_Registro}`);
           return;
         }
 
@@ -1552,23 +1742,17 @@
         <html xmlns:o="urn:schemas-microsoft-com:office:office"
               xmlns:x="urn:schemas-microsoft-com:office:excel"
               xmlns="http://www.w3.org/TR/REC-html40">
-        <head>
-          <meta charset="UTF-8" />
-        </head>
+        <head><meta charset="UTF-8" /></head>
         <body>
           <table border="1">
-            <thead>
-              <tr>${encabezados.map(h => `<th>${escapeXml(h)}</th>`).join("")}</tr>
-            </thead>
+            <thead><tr>${encabezados.map(h => `<th>${escapeXml(h)}</th>`).join("")}</tr></thead>
             <tbody>${filasHtml}</tbody>
           </table>
         </body>
         </html>
       `;
 
-      const blob = new Blob(["\uFEFF", htmlExcel], {
-        type: "application/vnd.ms-excel;charset=utf-8;"
-      });
+      const blob = new Blob(["\uFEFF", htmlExcel], { type: "application/vnd.ms-excel;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       const sufijoCarrera = carreraSel ? `_${carreraSel.replace(/[^A-Za-z0-9_-]+/g, "_")}` : "_TODAS";
@@ -1587,15 +1771,7 @@
     }
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const target = btn.dataset.tab;
-        ["resumen", "grupos", "alumnos", "cotejo"].forEach(t => {
-          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== target);
-        });
-        if (target === "cotejo") renderCotejo();
-      });
+      btn.addEventListener("click", () => activarTab(btn.dataset.tab));
     });
 
     document.getElementById("filtro-carrera-global").addEventListener("change", () => {
@@ -1604,14 +1780,18 @@
       renderGrupos();
       renderAlumnos(true);
       if (!document.getElementById("tab-cotejo").classList.contains("hidden")) renderCotejo();
+      if (!document.getElementById("tab-contenedores").classList.contains("hidden")) renderContenedores();
     });
 
     ["filtro-periodo-res", "filtro-anio-res"].forEach(id =>
       document.getElementById(id).addEventListener("input", renderResumen)
     );
     document.getElementById("filtro-grupo").addEventListener("input", renderGrupos);
-    ["filtro-alumno", "filtro-condicion", "filtro-ingresante", "filtro-validacion"].forEach(id =>
+    ["filtro-alumno", "filtro-condicion", "filtro-ingresante", "filtro-validacion", "filtro-alerta"].forEach(id =>
       document.getElementById(id).addEventListener("input", () => renderAlumnos(true))
+    );
+    ["filtro-contenedor-q", "filtro-estado-contenedor"].forEach(id =>
+      document.getElementById(id).addEventListener("input", renderContenedores)
     );
 
     document.getElementById("btn-prev").addEventListener("click", () => {
@@ -1680,7 +1860,7 @@
       gruposData = grpJson;
       alumnosData = almJson;
       cursosData = curJson;
-      construirIndiceCursos();
+      construirIndiceCursosYContenedores();
 
       const carreras = [...new Set(resumenData.map(r => r.Base_Carrera).filter(Boolean))].sort();
       const selCarrera = document.getElementById("filtro-carrera-global");
@@ -1705,12 +1885,13 @@
         selAnio.appendChild(opt);
       });
 
-      estadoEl.textContent = `Listo · ${alumnosData.length.toLocaleString("es-PE")} reg. · ${cursosData.length.toLocaleString("es-PE")} cur.`;
+      estadoEl.textContent = `Listo · ${alumnosData.length.toLocaleString("es-PE")} reg. · ${contenedoresData.length.toLocaleString("es-PE")} cont.`;
       renderKPIs();
       renderResumen();
       renderGrupos();
       renderAlumnos(true);
       poblarControlesCotejo();
+      renderContenedores();
     }
 
     init().catch(err => {
