@@ -67,6 +67,10 @@
       border-radius: 10px;
       padding: 12px 14px;
     }
+    .kpi.alerta {
+      border-color: rgba(244, 63, 94, 0.55);
+      background: rgba(244, 63, 94, 0.06);
+    }
     .kpi .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
     .kpi .val { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
     .kpi .hint { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
@@ -118,6 +122,7 @@
     .b-ant { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
     .b-join { background: rgba(192, 132, 252, 0.22); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.45); }
     .b-ok { background: rgba(34, 197, 94, 0.14); color: #86efac; }
+    .b-warn { background: rgba(244, 63, 94, 0.22); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.45); }
     .pill-pct { font-size: 0.73rem; color: var(--muted); margin-left: 4px; }
     .pagination {
       display: flex; justify-content: space-between; align-items: center;
@@ -126,6 +131,13 @@
     .status-pill {
       font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;
       background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+    }
+    .link-cod {
+      color: var(--accent);
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
 
     /* COTEJO ALUMNO VS GRUPO */
@@ -378,6 +390,7 @@
       <select id="filtro-condicion">
         <option value="">Condición: Todas</option>
         <option value="NE">NE (Ingresante)</option>
+        <option value="NE_CICLO_2_MAS">NE con Ciclo ≥ 2 (Atípicos)</option>
         <option value="RE">RE (Promovido)</option>
         <option value="PA">PA (Reincorporado)</option>
         <option value="NO_APLICA">NO_APLICA</option>
@@ -406,6 +419,7 @@
             <th>Periodo</th>
             <th>Estado Mat.</th>
             <th class="num">Cursos</th>
+            <th>Ciclo Curso</th>
             <th class="num">Créditos</th>
             <th>Validación Registro</th>
             <th class="num">Seq</th>
@@ -436,7 +450,10 @@
       <select id="select-grupo-cotejo">
         <option value="">Todos los Grupos de Inicio</option>
       </select>
-      <input type="text" id="input-buscar-alumno-cotejo" list="lista-cod-alumnos" placeholder="Escribe o elige cod_alumno..." style="min-width:220px;" />
+      <select id="select-ne-ciclo2" style="min-width:230px;border-color:rgba(244,63,94,0.55);">
+        <option value="">Atípicos NE en Ciclo ≥ 2...</option>
+      </select>
+      <input type="text" id="input-buscar-alumno-cotejo" list="lista-cod-alumnos" placeholder="Escribe o elige cod_alumno..." style="min-width:210px;" />
       <datalist id="lista-cod-alumnos"></datalist>
       <select id="select-alumno-cotejo" style="min-width:190px;">
         <option value="">Selecciona un alumno...</option>
@@ -489,6 +506,9 @@
     let paginaActual = 1;
     let alumnoSeleccionado = "";
 
+    // Índice rápido: "carrera||cod_alumno||periodo" -> { cursos, cicloModal, cicloMax }
+    let indexCursosPorPeriodo = new Map();
+
     function badgeCondicion(c) {
       if (c === "NE") return `<span class="badge b-ne">NE</span>`;
       if (c === "RE") return `<span class="badge b-re">RE</span>`;
@@ -518,31 +538,50 @@
       return Number.isFinite(cic) && cic > 0 ? cic : null;
     }
 
+    function construirIndiceCursos() {
+      indexCursosPorPeriodo.clear();
+      const agrupado = new Map();
+
+      cursosData.forEach(c => {
+        const key = `${c.Base_Carrera || ""}||${c.Base_Cod_Alumno || ""}||${c.Mat_Periodo || ""}`;
+        if (!agrupado.has(key)) agrupado.set(key, []);
+        agrupado.get(key).push({ ...c, _cicloResuelto: resolverCicloCurso(c) });
+      });
+
+      agrupado.forEach((lista, key) => {
+        const conteo = new Map();
+        let cicloMax = null;
+        lista.forEach(item => {
+          if (item._cicloResuelto) {
+            conteo.set(item._cicloResuelto, (conteo.get(item._cicloResuelto) || 0) + 1);
+            if (cicloMax === null || item._cicloResuelto > cicloMax) cicloMax = item._cicloResuelto;
+          }
+        });
+        let cicloModal = null;
+        let maxCnt = 0;
+        conteo.forEach((cnt, cic) => {
+          if (cnt > maxCnt) { maxCnt = cnt; cicloModal = cic; }
+        });
+        indexCursosPorPeriodo.set(key, { cursos: lista, cicloModal, cicloMax });
+      });
+    }
+
     function obtenerInfoCursosPeriodo(codAlumno, periodo, carreraSel) {
-      const lista = cursosData
-        .filter(c =>
-          c.Base_Cod_Alumno === codAlumno &&
-          c.Mat_Periodo === periodo &&
-          (!carreraSel || c.Base_Carrera === carreraSel)
-        )
-        .map(c => ({ ...c, _cicloResuelto: resolverCicloCurso(c) }));
+      if (carreraSel) {
+        return indexCursosPorPeriodo.get(`${carreraSel}||${codAlumno}||${periodo}`) || { cursos: [], cicloModal: null, cicloMax: null };
+      }
+      // Si están seleccionadas "Todas las carreras", busca coincidencia
+      for (const [k, v] of indexCursosPorPeriodo.entries()) {
+        if (k.endsWith(`||${codAlumno}||${periodo}`)) return v;
+      }
+      return { cursos: [], cicloModal: null, cicloMax: null };
+    }
 
-      if (lista.length === 0) return { cursos: [], cicloModal: null };
-
-      const conteoCiclos = new Map();
-      lista.forEach(c => {
-        if (c._cicloResuelto) {
-          conteoCiclos.set(c._cicloResuelto, (conteoCiclos.get(c._cicloResuelto) || 0) + 1);
-        }
-      });
-
-      let cicloModal = null;
-      let maxCnt = 0;
-      conteoCiclos.forEach((cnt, cic) => {
-        if (cnt > maxCnt) { maxCnt = cnt; cicloModal = cic; }
-      });
-
-      return { cursos: lista, cicloModal };
+    function esRegistroNEConCiclo2Mas(reg) {
+      if (reg.Calc_Condicion !== "NE") return false;
+      const info = obtenerInfoCursosPeriodo(reg.Base_Cod_Alumno, reg.Mat_Periodo, reg.Base_Carrera);
+      const cic = info.cicloModal ?? info.cicloMax;
+      return cic !== null && cic >= 2;
     }
 
     function detectarCohortesDestino(periodo, cicloModal, grupoOrig, carreraSel) {
@@ -589,6 +628,17 @@
       if (e.target.id === "modal-cursos-periodo") e.currentTarget.classList.remove("open");
     });
 
+    function abrirEnCotejo(cod) {
+      alumnoSeleccionado = cod;
+      document.getElementById("input-buscar-alumno-cotejo").value = cod;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelector('.tab-btn[data-tab="cotejo"]').classList.add("active");
+      ["resumen", "grupos", "alumnos", "cotejo"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== "cotejo");
+      });
+      renderCotejo();
+    }
+
     function renderKPIs() {
       const carreraSel = getCarreraSeleccionada();
       const resF = resumenData.filter(r => !carreraSel || r.Base_Carrera === carreraSel);
@@ -603,12 +653,16 @@
       const ingAntiguos = new Set(
         almF.filter(r => r.Tipo_Ingresante === "INGRESANTE ANTIGUO").map(r => r.Base_Cod_Alumno)
       ).size;
+      const neCiclo2Mas = new Set(
+        almF.filter(r => esRegistroNEConCiclo2Mas(r)).map(r => r.Base_Cod_Alumno)
+      ).size;
 
       document.getElementById("kpi-container").innerHTML = `
         <div class="kpi"><div class="label">Grupos de Inicio</div><div class="val">${grpF.length}</div><div class="hint">Cohortes detectadas</div></div>
         <div class="kpi"><div class="label">Alumnos Únicos</div><div class="val">${alumnosUnicos.toLocaleString("es-PE")}</div><div class="hint">${almF.length.toLocaleString("es-PE")} registros</div></div>
         <div class="kpi"><div class="label">Acum. NE / RE / PA</div><div class="val">${totalNE} / ${totalRE} / ${totalPA}</div><div class="hint">Matrículas válidas</div></div>
         <div class="kpi"><div class="label">Ingresantes Antiguos</div><div class="val">${ingAntiguos}</div><div class="hint">Año código &lt; año 1ra mat.</div></div>
+        <div class="kpi ${neCiclo2Mas > 0 ? "alerta" : ""}"><div class="label">NE en Ciclo ≥ 2</div><div class="val">${neCiclo2Mas}</div><div class="hint">1ra mat. con cursos C2+</div></div>
         <div class="kpi"><div class="label">No Considerados</div><div class="val">${totalNoCons}</div><div class="hint">Sin curso, reserva ni retiro</div></div>
       `;
     }
@@ -676,7 +730,11 @@
 
       const filtrados = alumnosData.filter(r => {
         if (carreraSel && r.Base_Carrera !== carreraSel) return false;
-        if (cond && r.Calc_Condicion !== cond) return false;
+        if (cond === "NE_CICLO_2_MAS") {
+          if (!esRegistroNEConCiclo2Mas(r)) return false;
+        } else if (cond && r.Calc_Condicion !== cond) {
+          return false;
+        }
         if (ing && r.Tipo_Ingresante !== ing) return false;
         if (val && r.Estado_Validacion_Registro !== val) return false;
         if (q) {
@@ -695,24 +753,38 @@
       const inicio = (paginaActual - 1) * PAGE_SIZE;
       const slice = filtrados.slice(inicio, inicio + PAGE_SIZE);
 
-      document.querySelector("#tabla-alumnos tbody").innerHTML = slice.map(r => `
-        <tr>
-          <td><strong>${r.Base_Cod_Alumno ?? ""}</strong></td>
-          <td class="num">${r.Anio_Cod_Alumno ?? "-"}</td>
-          <td>${r.Mat_Periodo ?? ""}</td>
-          <td>${r.Mat_Estado ?? ""}</td>
-          <td class="num">${r.Cur_Cantidad ?? 0}</td>
-          <td class="num">${r.Cur_Creditos ?? 0}</td>
-          <td>${r.Estado_Validacion_Registro ?? ""}</td>
-          <td class="num">${r.Seq_Num_Valida ?? "-"}</td>
-          <td>${r.Seq_Periodo_Prev_Valido ?? "-"}</td>
-          <td>${badgeCondicion(r.Calc_Condicion)}</td>
-          <td>${badgeIngresante(r.Tipo_Ingresante)}</td>
-          <td>${r.SIGU_Condicion_Raw ?? "-"}</td>
-          <td>${r.Grupo_Inicio_Original ?? "-"}</td>
-          <td><strong>${r.Grupo_Inicio_Vigente ?? "-"}</strong></td>
-        </tr>
-      `).join("");
+      document.querySelector("#tabla-alumnos tbody").innerHTML = slice.map(r => {
+        const infoCur = obtenerInfoCursosPeriodo(r.Base_Cod_Alumno, r.Mat_Periodo, r.Base_Carrera);
+        const cic = infoCur.cicloModal ?? infoCur.cicloMax;
+        const esNeAtipico = r.Calc_Condicion === "NE" && cic !== null && cic >= 2;
+        const cicloBadge = cic
+          ? `<span class="badge ${esNeAtipico ? "b-warn" : "b-ne"}">Ciclo ${cic}${esNeAtipico ? " ⚠" : ""}</span>`
+          : "—";
+
+        return `
+          <tr>
+            <td><span class="link-cod" data-cod-jump="${r.Base_Cod_Alumno}">${r.Base_Cod_Alumno ?? ""}</span></td>
+            <td class="num">${r.Anio_Cod_Alumno ?? "-"}</td>
+            <td>${r.Mat_Periodo ?? ""}</td>
+            <td>${r.Mat_Estado ?? ""}</td>
+            <td class="num">${r.Cur_Cantidad ?? 0}</td>
+            <td>${cicloBadge}</td>
+            <td class="num">${r.Cur_Creditos ?? 0}</td>
+            <td>${r.Estado_Validacion_Registro ?? ""}</td>
+            <td class="num">${r.Seq_Num_Valida ?? "-"}</td>
+            <td>${r.Seq_Periodo_Prev_Valido ?? "-"}</td>
+            <td>${badgeCondicion(r.Calc_Condicion)}</td>
+            <td>${badgeIngresante(r.Tipo_Ingresante)}</td>
+            <td>${r.SIGU_Condicion_Raw ?? "-"}</td>
+            <td>${r.Grupo_Inicio_Original ?? "-"}</td>
+            <td><strong>${r.Grupo_Inicio_Vigente ?? "-"}</strong></td>
+          </tr>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".link-cod[data-cod-jump]").forEach(el => {
+        el.addEventListener("click", () => abrirEnCotejo(el.dataset.codJump));
+      });
 
       const desde = filtrados.length === 0 ? 0 : inicio + 1;
       const hasta = Math.min(inicio + PAGE_SIZE, filtrados.length);
@@ -738,6 +810,21 @@
       selGrupo.innerHTML = `<option value="">Todos los Grupos de Inicio (${grupos.length})</option>` +
         grupos.map(g => `<option value="${g}">${g}</option>`).join("");
       if (grupos.includes(grupoPrev)) selGrupo.value = grupoPrev;
+
+      // Selector rápido de alumnos NE con Ciclo >= 2
+      const atipicosMap = new Map();
+      almF.forEach(r => {
+        if (esRegistroNEConCiclo2Mas(r) && !atipicosMap.has(r.Base_Cod_Alumno)) {
+          const info = obtenerInfoCursosPeriodo(r.Base_Cod_Alumno, r.Mat_Periodo, r.Base_Carrera);
+          const cic = info.cicloModal ?? info.cicloMax;
+          atipicosMap.set(r.Base_Cod_Alumno, `${r.Base_Cod_Alumno} (${r.Mat_Periodo} · C${cic})`);
+        }
+      });
+      const selAtip = document.getElementById("select-ne-ciclo2");
+      selAtip.innerHTML = `<option value="">Atípicos NE en Ciclo ≥ 2 (${atipicosMap.size})...</option>` +
+        [...atipicosMap.entries()].sort((a, b) => a[0].localeCompare(b[0]))
+          .map(([cod, label]) => `<option value="${cod}">${label}</option>`).join("");
+      if (atipicosMap.has(alumnoSeleccionado)) selAtip.value = alumnoSeleccionado;
 
       const grupoFiltro = selGrupo.value;
       const alumnosCod = [...new Set(
@@ -1055,6 +1142,8 @@
         `;
       }).join("");
 
+      const esNeAtipicoAlumno = filasAlumno.some(r => esRegistroNEConCiclo2Mas(r));
+
       cont.innerHTML = `
         <div class="cotejo-card">
           <div class="ficha-alumno">
@@ -1062,7 +1151,10 @@
               <h2>Alumno: ${cod} <span class="sub" style="font-weight:400;">(Año cód.: ${filasAlumno[0].Anio_Cod_Alumno ?? "-"})</span></h2>
               <div class="sub">Grupo Original: <strong>${grupoOrig}</strong> · Grupo Vigente Final: <strong>${ultimoVigente}</strong> · Periodos con actividad del grupo: <strong>${periodosAperturadosGrupo.length}</strong></div>
             </div>
-            <div>${badgeIngresante(filasAlumno[0].Tipo_Ingresante)}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              ${esNeAtipicoAlumno ? `<span class="badge b-warn">⚠ NE inicia en Ciclo ≥ 2</span>` : ""}
+              ${badgeIngresante(filasAlumno[0].Tipo_Ingresante)}
+            </div>
           </div>
 
           <div class="cohortes-comparativa">
@@ -1155,6 +1247,13 @@
       alumnoSeleccionado = "";
       renderCotejo();
     });
+    document.getElementById("select-ne-ciclo2").addEventListener("change", e => {
+      if (!e.target.value) return;
+      document.getElementById("select-grupo-cotejo").value = "";
+      alumnoSeleccionado = e.target.value;
+      document.getElementById("input-buscar-alumno-cotejo").value = alumnoSeleccionado;
+      renderCotejo();
+    });
     document.getElementById("select-alumno-cotejo").addEventListener("change", e => {
       alumnoSeleccionado = e.target.value;
       document.getElementById("input-buscar-alumno-cotejo").value = alumnoSeleccionado;
@@ -1183,6 +1282,7 @@
       gruposData = grpJson;
       alumnosData = almJson;
       cursosData = curJson;
+      construirIndiceCursos();
 
       const carreras = [...new Set(resumenData.map(r => r.Base_Carrera).filter(Boolean))].sort();
       const selCarrera = document.getElementById("filtro-carrera-global");
