@@ -448,8 +448,10 @@
   <!-- VISTA 4: COTEJO ALUMNO VS. GRUPO DE INICIO -->
   <section id="tab-cotejo" class="hidden">
     <div class="toolbar">
-      <select id="select-filtro-trayectoria-cotejo" style="min-width:255px;border-color:rgba(244,63,94,0.65);">
+      <select id="select-filtro-trayectoria-cotejo" style="min-width:270px;border-color:rgba(244,63,94,0.65);">
         <option value="ATIPICOS">Solo atípicos / fuera de ruta</option>
+        <option value="EXCEDE_SIN_COHORTE">Solo excede N4/ciclo sin cohorte</option>
+        <option value="CAMBIO_COHORTE_JALADOS">Cambio de cohorte jalados</option>
         <option value="TODOS">Todos los alumnos</option>
         <option value="SALTO_COHORTE">Atípicos: Salto / cambio de cohorte</option>
         <option value="NE_CICLO_2">Atípicos: NE en Ciclo ≥ 2</option>
@@ -467,7 +469,7 @@
       </select>
       <button class="action-btn" id="btn-cotejo-prev" title="Alumno anterior de la lista filtrada">← Ant.</button>
       <button class="action-btn" id="btn-cotejo-next" title="Siguiente alumno de la lista filtrada">Sig. →</button>
-      <button class="action-btn" id="btn-descargar-excel-atipicos" title="Descargar Excel con todos los alumnos que no siguen ciclo a ciclo su grupo">⬇ Excel Atípicos</button>
+      <button class="action-btn" id="btn-descargar-excel-atipicos" title="Descargar Excel con los alumnos filtrados que no siguen ciclo a ciclo su grupo">⬇ Excel Atípicos</button>
     </div>
 
     <div class="cotejo-grid" id="cotejo-detalle">
@@ -601,17 +603,30 @@
       );
 
       const mapaNiveles = new Map();
+      const periodosGrupo = new Set();
       if (infoGrupo) {
-        if (infoGrupo.Periodo_N1) mapaNiveles.set(infoGrupo.Periodo_N1, 1);
-        if (infoGrupo.Periodo_N2) mapaNiveles.set(infoGrupo.Periodo_N2, 2);
-        if (infoGrupo.Periodo_N3) mapaNiveles.set(infoGrupo.Periodo_N3, 3);
-        if (infoGrupo.Periodo_N4) mapaNiveles.set(infoGrupo.Periodo_N4, 4);
+        [
+          [infoGrupo.Periodo_N1, 1],
+          [infoGrupo.Periodo_N2, 2],
+          [infoGrupo.Periodo_N3, 3],
+          [infoGrupo.Periodo_N4, 4]
+        ].forEach(([per, niv]) => {
+          if (per) {
+            mapaNiveles.set(per, niv);
+            periodosGrupo.add(per);
+          }
+        });
       }
+
+      const maxPeriodoGrupo = [...periodosGrupo].sort().pop() || "";
 
       let tieneNeCiclo2 = false;
       let tieneSaltoCohorte = false;
       let tieneReservaRetiro = false;
       let tieneOtroDesfase = false;
+      let tieneCambioCohorteJalados = false;
+      let tieneExcedeSinCohorte = false;
+
       const motivos = [];
 
       const validas = filasAlumno.filter(r => r.Estado_Validacion_Registro !== "NO_CONSIDERAR_SIN_CURSO_NI_ESTADO");
@@ -639,13 +654,30 @@
         const infoCur = obtenerInfoCursosPeriodo(cod, r.Mat_Periodo, r.Base_Carrera || carreraSel);
         const cic = infoCur.cicloModal ?? infoCur.cicloMax;
         const nivelEsperadoGrupo = mapaNiveles.get(r.Mat_Periodo);
+        const dests = detectarCohortesDestino(r.Mat_Periodo, cic, grupoOrig, r.Base_Carrera || carreraSel);
+        const otraCohorte = dests.find(d => !d.esOriginal);
+        const postNivel4 = (maxPeriodoGrupo && String(r.Mat_Periodo) > maxPeriodoGrupo) || (cic !== null && cic > 4);
 
         if (r.Calc_Condicion === "NE" && cic !== null && cic >= 2) {
           tieneNeCiclo2 = true;
           if (!motivos.includes(`NE en C${cic}`)) motivos.push(`NE en C${cic}`);
         }
 
-        if (r.Calc_Condicion === "PA" || (r.Grupo_Inicio_Vigente && r.Grupo_Inicio_Vigente !== grupoOrig)) {
+        // Excede N4 / ciclo y se acopla a otra cohorte identificada ("Cambio de cohorte jalados")
+        if (postNivel4 && (otraCohorte || (r.Grupo_Inicio_Vigente && r.Grupo_Inicio_Vigente !== grupoOrig))) {
+          tieneCambioCohorteJalados = true;
+          if (!motivos.includes("Cambio cohorte jalados")) motivos.push("Cambio cohorte jalados");
+          return;
+        }
+
+        // Excede N4 / ciclo y NO va a otra cohorte identificada (dictado ad-hoc / solo para ellos)
+        if (postNivel4 && !otraCohorte && (!r.Grupo_Inicio_Vigente || r.Grupo_Inicio_Vigente === grupoOrig)) {
+          tieneExcedeSinCohorte = true;
+          if (!motivos.includes("Excede N4 sin cohorte")) motivos.push("Excede N4 sin cohorte");
+          return;
+        }
+
+        if (r.Calc_Condicion === "PA" || (r.Grupo_Inicio_Vigente && r.Grupo_Inicio_Vigente !== grupoOrig) || otraCohorte) {
           tieneSaltoCohorte = true;
           if (!motivos.includes("Salto cohorte/PA")) motivos.push("Salto cohorte/PA");
         }
@@ -659,14 +691,28 @@
         }
       });
 
-      const esAtipico = tieneNeCiclo2 || tieneSaltoCohorte || tieneReservaRetiro || tieneOtroDesfase;
+      const esAtipico =
+        tieneNeCiclo2 ||
+        tieneSaltoCohorte ||
+        tieneReservaRetiro ||
+        tieneOtroDesfase ||
+        tieneCambioCohorteJalados ||
+        tieneExcedeSinCohorte;
 
       return {
         esAtipico,
         tieneNeCiclo2,
         tieneSaltoCohorte,
         tieneReservaRetiro,
-        tieneOtroDesfase: tieneOtroDesfase && !tieneNeCiclo2 && !tieneSaltoCohorte && !tieneReservaRetiro,
+        tieneCambioCohorteJalados,
+        tieneExcedeSinCohorte,
+        tieneOtroDesfase:
+          tieneOtroDesfase &&
+          !tieneNeCiclo2 &&
+          !tieneSaltoCohorte &&
+          !tieneReservaRetiro &&
+          !tieneCambioCohorteJalados &&
+          !tieneExcedeSinCohorte,
         etiqueta: esAtipico ? motivos.slice(0, 2).join(" · ") : "Regular"
       };
     }
@@ -923,7 +969,7 @@
         filasPorAlumno.get(r.Base_Cod_Alumno).push(r);
       });
 
-      let cntAtipicos = 0, cntSalto = 0, cntNe2 = 0, cntResRet = 0, cntOtro = 0, cntRegular = 0;
+      let cntAtipicos = 0, cntExcedeSinCoh = 0, cntJaladosCoh = 0, cntSalto = 0, cntNe2 = 0, cntResRet = 0, cntOtro = 0, cntRegular = 0;
       const alumnosEvaluados = [];
 
       [...filasPorAlumno.entries()].sort((a, b) => a[0].localeCompare(b[0])).forEach(([cod, filas]) => {
@@ -931,6 +977,8 @@
         const perfil = evaluarPerfilTrayectoriaAlumno(cod, filas, carreraSel);
 
         if (perfil.esAtipico) cntAtipicos++; else cntRegular++;
+        if (perfil.tieneExcedeSinCohorte) cntExcedeSinCoh++;
+        if (perfil.tieneCambioCohorteJalados) cntJaladosCoh++;
         if (perfil.tieneSaltoCohorte) cntSalto++;
         if (perfil.tieneNeCiclo2) cntNe2++;
         if (perfil.tieneReservaRetiro) cntResRet++;
@@ -938,6 +986,8 @@
 
         let pasaFiltro = true;
         if (modoTrayectoria === "ATIPICOS") pasaFiltro = perfil.esAtipico;
+        else if (modoTrayectoria === "EXCEDE_SIN_COHORTE") pasaFiltro = perfil.tieneExcedeSinCohorte;
+        else if (modoTrayectoria === "CAMBIO_COHORTE_JALADOS") pasaFiltro = perfil.tieneCambioCohorteJalados;
         else if (modoTrayectoria === "SALTO_COHORTE") pasaFiltro = perfil.tieneSaltoCohorte;
         else if (modoTrayectoria === "NE_CICLO_2") pasaFiltro = perfil.tieneNeCiclo2;
         else if (modoTrayectoria === "RESERVA_RETIRO") pasaFiltro = perfil.tieneReservaRetiro;
@@ -952,12 +1002,14 @@
       const selModo = document.getElementById("select-filtro-trayectoria-cotejo");
       const totalBase = filasPorAlumno.size;
       selModo.options[0].textContent = `Solo atípicos / fuera de ruta (${cntAtipicos})`;
-      selModo.options[1].textContent = `Todos los alumnos (${totalBase})`;
-      selModo.options[2].textContent = `Atípicos: Salto / cambio de cohorte (${cntSalto})`;
-      selModo.options[3].textContent = `Atípicos: NE en Ciclo ≥ 2 (${cntNe2})`;
-      selModo.options[4].textContent = `Atípicos: Con Reserva / Retiro (${cntResRet})`;
-      selModo.options[5].textContent = `Atípicos: Otro desfase ciclo/periodo (${cntOtro})`;
-      selModo.options[6].textContent = `Solo regulares — siguen su grupo (${cntRegular})`;
+      selModo.options[1].textContent = `Solo excede N4/ciclo sin cohorte (${cntExcedeSinCoh})`;
+      selModo.options[2].textContent = `Cambio de cohorte jalados (${cntJaladosCoh})`;
+      selModo.options[3].textContent = `Todos los alumnos (${totalBase})`;
+      selModo.options[4].textContent = `Atípicos: Salto / cambio de cohorte (${cntSalto})`;
+      selModo.options[5].textContent = `Atípicos: NE en Ciclo ≥ 2 (${cntNe2})`;
+      selModo.options[6].textContent = `Atípicos: Con Reserva / Retiro (${cntResRet})`;
+      selModo.options[7].textContent = `Atípicos: Otro desfase ciclo/periodo (${cntOtro})`;
+      selModo.options[8].textContent = `Solo regulares — siguen su grupo (${cntRegular})`;
 
       listaAlumnosCotejoActual = alumnosEvaluados.map(x => x.cod);
 
@@ -1437,6 +1489,7 @@
     function descargarExcelAtipicos() {
       const carreraSel = getCarreraSeleccionada();
       const grupoFiltro = document.getElementById("select-grupo-cotejo").value;
+      const modoTrayectoria = document.getElementById("select-filtro-trayectoria-cotejo").value;
 
       const filasPorAlumno = new Map();
       alumnosData.forEach(r => {
@@ -1451,13 +1504,19 @@
       [...filasPorAlumno.entries()].sort((a, b) => a[0].localeCompare(b[0])).forEach(([cod, filas]) => {
         filas.sort((a, b) => String(a.Mat_Periodo).localeCompare(String(b.Mat_Periodo)));
         const perfil = evaluarPerfilTrayectoriaAlumno(cod, filas, carreraSel);
-        if (perfil.esAtipico) {
+
+        const pasaExport =
+          modoTrayectoria === "EXCEDE_SIN_COHORTE" ? perfil.tieneExcedeSinCohorte :
+          modoTrayectoria === "CAMBIO_COHORTE_JALADOS" ? perfil.tieneCambioCohorteJalados :
+          perfil.esAtipico;
+
+        if (pasaExport) {
           registrosExportar.push(resumirAlumnoParaExcel(cod, filas, carreraSel));
         }
       });
 
       if (registrosExportar.length === 0) {
-        alert("No hay alumnos atípicos para exportar con el filtro actual.");
+        alert("No hay alumnos que cumplan el criterio seleccionado para exportar.");
         return;
       }
 
@@ -1514,8 +1573,13 @@
       const a = document.createElement("a");
       const sufijoCarrera = carreraSel ? `_${carreraSel.replace(/[^A-Za-z0-9_-]+/g, "_")}` : "_TODAS";
       const sufijoGrupo = grupoFiltro ? `_${grupoFiltro.replace(/[^A-Za-z0-9_-]+/g, "_")}` : "";
+      const sufijoModo = modoTrayectoria === "EXCEDE_SIN_COHORTE"
+        ? "_excede_sin_cohorte"
+        : modoTrayectoria === "CAMBIO_COHORTE_JALADOS"
+          ? "_cambio_cohorte_jalados"
+          : "_atipicos";
       a.href = url;
-      a.download = `alumnos_atipicos_trayectoria${sufijoCarrera}${sufijoGrupo}.xls`;
+      a.download = `alumnos${sufijoModo}${sufijoCarrera}${sufijoGrupo}.xls`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
